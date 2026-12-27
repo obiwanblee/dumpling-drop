@@ -1,5 +1,5 @@
 const group='dumpling-'+self.registration.scope+'-';
-const name=group+'bfca9d169972e627';
+const name=group+'c454e0d8dda8c7ea';
 const files=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','maskable.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(name);

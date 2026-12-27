@@ -293,6 +293,37 @@ body{touch-action:auto}
  #keepsakePages button{font-size:14px;padding:7px}
 }
 
+#wishSky{inset:0;z-index:4;pointer-events:none}
+#wishSky button{position:absolute;pointer-events:auto;background:none;border:0;box-shadow:none;width:70px;height:70px;padding:5px;color:#ffdb43;transform:none;touch-action:manipulation}
+#wishSky svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 3px 0 #aa581f59) drop-shadow(0 0 5px #fff8ab)}
+#wishSky button:hover svg,#wishSky button:focus-visible svg{filter:drop-shadow(0 0 6px white) drop-shadow(0 0 14px gold)}
+#hatWish{left:121px;top:492px}
+#scoreWish{left:18px;top:295px}
+#basketWish{left:286px;top:101px}
+.compact #hatWish{left:232px;top:143px}
+.compact #scoreWish{left:4px;top:147px}
+.compact #basketWish{left:503px;top:268px}
+#wishSky.ready button{color:#ffed69}
+#wishSky.ready button::before,#wishSky.ready button::after{content:'';position:absolute;width:17px;height:23px;left:0;top:7px;background:#fffbd9;clip-path:polygon(50% 0,64% 37%,100% 50%,64% 61%,50% 100%,36% 61%,0 50%,36% 37%);filter:drop-shadow(0 0 3px #ffb326)}
+#wishSky.ready button::after{left:auto;right:0;top:37px}
+#wishSky button[aria-pressed=true]{color:#fff9ce}
+#wishSky button[aria-pressed=true] svg{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 10px #ffc72b)}
+#wishSky.ready button[aria-pressed=true]::after{content:'✓';font:bold 19px/24px sans-serif;top:42px;left:42px;width:24px;height:24px;border-radius:50%;background:#18765c;color:white;clip-path:none;border:2px solid white}
+@media(prefers-reduced-motion:no-preference){
+ #wishSky.ready button[aria-pressed=false] svg{animation:wishShine 1.45s ease-in-out infinite}
+ @keyframes wishShine{0%,100%{transform:scale(.92) rotate(-5deg)}50%{transform:scale(1.09) rotate(5deg);filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 12px gold)}}
+}
+
+#wishSky.summoning::before{
+ content:"";position:absolute;inset:0;background:#1b1647;box-shadow:0 0 0 160vmax #1b1647;
+ animation:nightWish 1.5s both
+}
+@keyframes nightWish{0%,100%{opacity:0}35%,82%{opacity:.78}}
+#wishSky.summoning button[aria-pressed=true]{color:#ffe444}
+#wishSky.summoning button[aria-pressed=true] svg{filter:drop-shadow(0 0 6px white) drop-shadow(0 0 14px gold)}
+#wishSky.summoning i{position:absolute;width:25px;height:36px;margin:-18px -12px;background:#fff5b4;clip-path:polygon(50% 0,62% 39%,100% 50%,62% 61%,50% 100%,38% 61%,0 50%,38% 39%)}
+#wishSky.summoning i:nth-child(odd){background:#ffbf47}
+
 </style></head>
 <body>
 <main id="game" aria-label="Dumpling Drop!">
@@ -360,6 +391,14 @@ body{touch-action:auto}
 <div id="lanterns" aria-hidden="true"><span></span><span></span></div>
 <svg width="0" height="0" style="position:absolute">
 <defs>
+<symbol id="wishIcon" viewBox="0 0 64 64">
+<path d="M29 7Q32 1 36 7L43 20L57 22Q64 23 59 29L49 40L51 54Q52 62 45 58L32 51L19 58Q12 62 13 54L15 40L5 29Q0 23 7 22L21 20Z" fill="currentColor" stroke="#793818" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M15 45L17 39L8 29L20 36L20 51L32 45L47 53L47 42L50 54L47 57L32 49L16 57Z" fill="#ed831d" opacity=".7"/>
+<path d="M13 26L24 24L30 13" fill="none" stroke="#fffbe2" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+<g fill="#652d26"><ellipse cx="24" cy="32" rx="2.5" ry="3.6"/><ellipse cx="40" cy="32" rx="2.5" ry="3.6"/></g>
+<path d="M29 36Q32 41 35 36" stroke="#652d26" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<path d="M19 37h4m18 0h4" stroke="#ff8a65" stroke-width="4" stroke-linecap="round"/>
+</symbol>
 <symbol id="shareIcon" viewBox="0 0 40 40"><path d="M30 8L10 20L30 32" fill="none" stroke="currentColor" stroke-width="4.4"/><g fill="currentColor" stroke="none"><circle cx="30" cy="8" r="6.4"/><circle cx="9" cy="20" r="6.4"/><circle cx="30" cy="32" r="6.4"/></g></symbol>
 <symbol id="sparkle" viewBox="-16 -22 32 44"><path d="M0 -19Q2 -3 14 0Q2 4 0 19Q-2 3 -14 0Q-2 -4 0 -19Z" fill="#ffd23d" stroke="#6c3626" stroke-width="3" stroke-linejoin="round"/></symbol>
 <symbol id="cup" viewBox="0 0 40 40"><g fill="#ffc340" stroke="#763c24" stroke-width="3" stroke-linejoin="round"><path d="M10 9H3Q4 21 16 21M30 9H37Q37 21 24 21M17 22V30L10 33V36H30V33L23 30V22"/><path d="M9 5H31Q31 25 20 25Q9 25 9 5Z"/><path d="M14 10L15 15" stroke="#fff4a0" stroke-linecap="round"/></g></symbol>
@@ -454,6 +493,11 @@ body{touch-action:auto}
 <div class="rail left"></div><div class="rail right"></div>
 <div id="band"><div id="badge"><svg viewBox="0 0 44 44"><path fill="#ffe3a2" d="M20 7Q4 17 4 26C4 40 40 40 40 26Q40 17 24 7Q32 22 28 20L22 10L16 20Q12 22 20 7"/></svg></div></div>
 <canvas id="board" width="1112" height="1460" aria-label="Click empty space to drop. Tap a dumpling to poke it, or press B to poke under the guide. Merge matching dumplings and keep them below the red line."></canvas>
+</div>
+<div id="wishSky" hidden>
+<button hidden type="button" id="hatWish"><svg aria-hidden="true"><use href="#wishIcon"/></svg></button>
+<button hidden type="button" id="scoreWish"><svg aria-hidden="true"><use href="#wishIcon"/></svg></button>
+<button hidden type="button" id="basketWish"><svg aria-hidden="true"><use href="#wishIcon"/></svg></button>
 </div>
 <button id="bookButton" title="Open collection (C)" aria-label="Open Bao Book"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="#fff1b4" stroke="#692f29" stroke-width="2.5" stroke-linejoin="round"><path d="M20 10Q12 4 2 7V32Q11 29 20 35Q29 29 38 32V7Q28 4 20 10V35"/></g><path d="M8 15L15 17M8 21L15 23M25 17L32 15M25 23L32 21" fill="none" stroke="#bc6634" stroke-width="2.5"/></svg>Bao Book</button>
 <div id="notice" role="status" hidden><strong id="noticeTitle"></strong><span id="noticeDesc"></span></div>
@@ -1027,6 +1071,7 @@ function step(dt){
  else if(powers.ice>0)powers.ice=Math.max(0,powers.ice-dt);
  else warning+=dt;
  updatePowers(dt);
+ updateTrain();
  $('danger').classList.toggle('hot',warning>.1);
  if(showWin&&buns.some(b=>b.k===8)){showWin=false;openPanel('won')}
  else if(warning>1.7&&phase==='play'){soundEnd();openPanel('over')}
@@ -1081,7 +1126,7 @@ function draw(){
    c.fillStyle='#a357302e';c.beginPath();c.ellipse(b.x,b.y+6,b.r*(1-b.press),b.r*(1+b.press*.88),0,0,Math.PI*2);c.fill();
  }
  for(const b of buns){
-   const angle=b.lean+clamp(b.vx/800,-.36,.36)+(b.bob||0);
+   const angle=b.lean+clamp(b.vx/800,-.36,.36)+(b.bob||0)+trainWiggle(c,b);
    bun(c,b.k,b.x,b.y,b.r*(1-b.pop*.6),angle,0,0,clock>b.blink,b.flash>0,false,0,b);
  }
  drawFriends(c);
@@ -1146,9 +1191,9 @@ function note(hz,end,len,vol,delay=0,type='sine'){
  g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(vol,at+.008);g.gain.exponentialRampToValueAtTime(.0001,at+len);
  o.connect(g).connect(master);o.start(at);o.stop(at+len+.01);
 }
-function puff(freq,len,vol){
+function puff(freq,len,vol,delay=0){
  if(muted||!ac)return;
- const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),now=ac.currentTime;
+ const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),now=ac.currentTime+delay;
  s.buffer=noise;f.type='lowpass';f.frequency.value=freq;
  g.gain.setValueAtTime(vol,now);g.gain.exponentialRampToValueAtTime(.0001,now+len);
  s.connect(f).connect(g).connect(master);s.start();s.stop(now+len);
@@ -1220,7 +1265,6 @@ function direction(b,x,y){
  return Math.hypot(dx,dy)<b.r*.29 ? -Math.PI/2 : Math.atan2(dy,dx);
 }
 function pokeBun(b,x,y,tap=true){
- const wasSparkle=b.rare==='sparkle';
  const prev=b.pat;
  const count=prev&&clock-prev.at<.85 ? prev.count%3+1 : 1;
  const taps=tap?(prev&&clock-prev.at<.85?(prev.taps||0)%3+1:1):0;
@@ -1232,7 +1276,7 @@ function pokeBun(b,x,y,tap=true){
  if(taps===3)sparkleTap(b);
  else if(b.rare==='sparkle'||b.rare==='rainbow')glitterBurst(b,6);
  soundPoke(b.k,count);
- if(tap)secretPoke(b,wasSparkle);
+ if(tap)secretPoke(b);
 }
 function sweep(b,x,y){
  if(stroke.b!==b){
@@ -1397,6 +1441,7 @@ function resolveMerge(a,b,c){
    newStamp=c.k;$('bookButton').classList.add('fresh');
    notifyBun('Meet '+friends[c.k][0]+'!',friends[c.k][1]+' added to your Bao Book');
  }
+ if(inputs.includes('sparkle'))earnWish(c);
  storeAlbum();
  return {multiplier,bonus:100*inputs.filter(id=>id==='sparkle').length};
 }
@@ -2238,17 +2283,20 @@ const paintPostcard=(()=>{
 // Visitors live outside the merge ladder. They never change a bun's
 // flavor, contacts, score, draw order or the original sixteen stamps.
 const keepsake=$('keepsake'),sceneButton=$('sceneButton');
-const family={kuya:false,little:false,rides:0,daddy:false,letter:false};
+const family={kuya:false,little:false,wishes:0,lit:0,rides:0,daddy:false,letter:false};
 try{
  const data=JSON.parse(read('family'));
  if(data){
    family.kuya=data.kuya===true;family.little=data.little===true;
+   if(Number.isInteger(data.wishes))family.wishes=clamp(data.wishes,0,3);
+   if(family.wishes===3&&Number.isInteger(data.lit))family.lit=data.lit&7;
+   if(family.lit===7)family.kuya=true;
    if(family.kuya&&family.little&&Number.isInteger(data.rides))family.rides=clamp(data.rides,0,5);
    family.daddy=family.rides===5&&data.daddy===true;
    family.letter=family.daddy&&data.letter===true;
  }
 }catch{}
-let rideStamped=false,trainLine=[],lastCar=-10,punch=false;
+let rideStamped=false,punch=false;
 let openedFromPlay=false,pageTime=0,lastPaint=0,effectAt=-20,holdingSince=null,holdTimer=0;
 const canStamp=()=>score>0&&started&&phase!=='over'&&!rideStamped&&family.rides<5;
 const both=()=>family.kuya&&family.little;
@@ -2256,10 +2304,10 @@ const pageId=()=>keepsake.dataset.page;
 function storeFamily(){
  if(!write('family',JSON.stringify(family)))bookOK=false;
 }
-function resetTicket(){rideStamped=false;trainLine=[];lastCar=-10}
-function whistle(){
+function resetTicket(){rideStamped=false;resetTrain()}
+function whistle(volume=1){
  for(const delay of [0,.31]){
-   for(const hz of [494,622,740])note(hz*.91,hz,delay?.51:.24,.029,delay,'triangle');
+   for(const hz of [494,622,740])note(hz*.91,hz,delay?.51:.24,.029*volume,delay,'triangle');
  }
 }
 function twinkle(){
@@ -2269,19 +2317,6 @@ function meet(id){
  family[id]=true;storeFamily();
  $('bookButton').classList.add('fresh');
  showStory(id);
-}
-function secretPoke(b,wasSparkle){
- if(!family.kuya&&wasSparkle){
-   b.starTaps=(b.starTaps||0)+1;
-   if(b.starTaps===5){meet('kuya');return}
-   if(b.starTaps>=2)notifyBun('A little star is listening…','Keep tapping this Sparkle Bao!');
- }
- if(!family.little){
-   if(clock-lastCar>2||trainLine.includes(b)||(trainLine.length&&b.x<=trainLine.at(-1).x))trainLine=[];
-   trainLine.push(b);lastCar=clock;
-   if(trainLine.length===3)notifyBun('Chug, chug, chug…','One more friend to the right!');
-   if(trainLine.length===4){trainLine=[];meet('little')}
- }
 }
 const stories={
  kuya:['Kuya Bao','Kuya','A little star with a big heart. He loves making everything sparkle, especially when his little brother is watching.'],
@@ -2305,7 +2340,7 @@ function updateWords(){
  let text=stories[id][2];
  if(id==='express')text=passengerText();
  if(id==='daddy'&&!family.letter)text+=' Hold the picture close…';
- if(!both())text+=id==='kuya'?' Psst… try tapping four buns from left to right.':' Psst… give a Sparkle Bao five extra taps.';
+ if(!both())text+=id==='kuya'?' Psst… try tapping four buns from left to right.':' Psst… merge three Sparkle Baos, then tap the three wishing stars.';
  if(!bookOK)text+=' Progress is temporary on this device.';
  $('caption').textContent=text;
 }
@@ -2337,7 +2372,7 @@ function chooseStory(id){
 }
 function showStory(id){
  if(keepsake.open)return;
- openedFromPlay=phase==='play';
+ openedFromPlay=phase==='play'||phase==='wish';
  if(openedFromPlay){
    held.clear();stroke=dragging=null;pressTime=squeeze=0;
    phase='story';save();silenceMusic();
@@ -2407,6 +2442,150 @@ function animatePostcard(now){
  paintPostcard(pageId(),t,t-effectAt,reduced.matches);
 }
 
+// Wishing stars are permanent discoveries. The Express stamps are separate.
+const sky=$('wishSky'),stars=[...sky.querySelectorAll('button')];
+function showWishes(){
+ sky.hidden=family.kuya||!family.wishes;
+ sky.classList.toggle('ready',family.wishes===3);
+ stars.forEach((star,i)=>{
+   const lit=!!(family.lit&(1<<i));
+   star.hidden=i>=family.wishes||family.kuya;
+   star.setAttribute('aria-pressed',String(lit));
+   star.setAttribute('aria-label','Wishing star '+(i+1)+' of 3'+(lit?', lit':''));
+   star.title=lit?'A wish made':'Wishing star';
+ });
+}
+function earnWish(b){
+ if(family.kuya||family.wishes===3)return;
+ const star=stars[family.wishes++];
+ storeFamily();showWishes();
+ const done=family.wishes===3;
+ // Keep the merge title while inviting the player to find the next star.
+ notifyBun($('noticeTitle').textContent,done?'Three wishing stars! Tap all three.':
+   'Wishing star '+family.wishes+' of 3 · Keep merging Sparkle!',3.6);
+ note(740,1480,.53,.04,.24);
+ if(done)twinkle();
+ if(reduced.matches)return;
+ const x=$('play').offsetLeft+40+b.x-star.offsetLeft-star.offsetWidth/2;
+ const y=$('play').offsetTop+b.y-star.offsetTop-star.offsetHeight/2;
+ star.animate([
+   {transform:'translate('+x+'px,'+y+'px) scale(.25) rotate(-150deg)'},
+   {transform:'translate('+x*.58+'px,'+(y*.48-78)+'px) scale(1.5) rotate(15deg)',offset:.47},
+   {transform:'scale(1)'}
+ ],{duration:980,easing:'ease-in-out'});
+}
+function summonKuya(){
+ family.kuya=true;storeFamily();
+ $('bookButton').classList.add('fresh');
+ const arrive=()=>{
+   sky.getAnimations({subtree:true}).forEach(a=>a.cancel());
+   sky.querySelectorAll('i').forEach(s=>s.remove());
+   sky.classList.remove('summoning');
+   showWishes();$('stage').inert=false;
+   showStory('kuya');
+   if(family.little)whistle(.78);
+ };
+ bannerTime=0;updatePowers(0);
+ if(reduced.matches){arrive();return}
+ // Freeze only the game clock. No new physics bodies or random draws.
+ held.clear();dragging=stroke=null;pressTime=squeeze=0;
+ phase='wish';save();$('stage').inert=true;
+ sky.classList.remove('ready');sky.classList.add('summoning');
+ const x=sky.clientWidth/2,y=$('play').offsetTop+410;
+ stars.forEach((star,i)=>{
+   star.getAnimations().forEach(a=>a.cancel());
+   const dx=x-star.offsetLeft-star.offsetWidth/2,dy=y-star.offsetTop-star.offsetHeight/2;
+   const angle=i*2*Math.PI/3;
+   star.animate([
+    {transform:'scale(1)'},
+    {transform:'translate('+(dx+93*Math.sin(angle))+'px,'+(dy-93*Math.cos(angle))+'px) rotate(12deg) scale(1.5)',offset:.52},
+    {transform:'translate('+dx+'px,'+dy+'px) rotate(0deg) scale(.72)',opacity:1,offset:.82},
+    {transform:'translate('+dx+'px,'+dy+'px) scale(3)',opacity:0}
+   ],{duration:1280,easing:'ease-in-out',fill:'forwards'});
+ });
+ for(let i=0;i<16;i++){
+   const ray=document.createElement('i'),a=i*Math.PI/8,r=i%2?155:205;
+   ray.style.left=x+'px';ray.style.top=y+'px';sky.append(ray);
+   ray.animate([{transform:'scale(0)',opacity:0},
+     {opacity:1,offset:.25},
+     {transform:'translate('+r*Math.cos(a)+'px,'+r*Math.sin(a)+'px) scale(1.3)',opacity:0}
+   ],{duration:550,delay:950,fill:'both',easing:'ease-out'});
+ }
+ twinkle();setTimeout(arrive,1500);
+}
+stars.forEach((star,i)=>star.onclick=()=>{
+ if(phase!=='play'||family.kuya||dragging!==null||stroke)return;
+ unlock();lastAction=clock;
+ if(family.wishes<3){
+   notifyBun('Wishing stars · '+family.wishes+' / 3','Merge a Sparkle Bao each round to find all three.');
+   note(880,988,.26,.04);return;
+ }
+ if(family.lit&(1<<i))return;
+ family.lit|=1<<i;
+ showWishes();
+ note(880+i*147,880+i*147,.57,.06);
+ if(family.lit===7){summonKuya();return}
+ storeFamily();
+ const left=stars.filter(s=>s.getAttribute('aria-pressed')==='false').length;
+ notifyBun('Make a wish!',left===1?'One more star…':'Two more stars…',2);
+});
+showWishes();
+
+// Each real tap adds a passenger. Only the drawing wiggles, leaving the
+// solver, hit tests, saved positions and next drop unchanged.
+let trainLine=[],lastCar=-10,nextPassenger=null,nextWhistle=24;
+function resetTrain(){
+ trainLine=[];lastCar=-10;nextPassenger=null;nextWhistle=24;
+}
+function nextFriend(b){
+ const candidates=buns.filter(a=>a.x>b.x&&!a.fromDrop&&!trainLine.includes(a));
+ const need=4-trainLine.length;
+ if(candidates.length<need)return null;
+ candidates.sort((a,c)=>a.x-c.x);
+ // Leave room for the last tap. Prefer a neighbor on the same row.
+ const choices=candidates.slice(0,candidates.length-need+1);
+ const dist=a=>a.x-b.x+Math.abs(a.y-b.y)*1.55;
+ return choices.sort((a,c)=>dist(a)-dist(c))[0];
+}
+function secretPoke(b){
+ if(family.little)return;
+ if(clock-lastCar>2||trainLine.includes(b)||(trainLine.length&&b.x<=trainLine.at(-1).x))trainLine=[];
+ trainLine.push(b);lastCar=clock;nextPassenger=null;
+ if(trainLine.length===4){trainLine=[];meet('little');return}
+ if(trainLine.length<2)return;
+ nextPassenger=nextFriend(b);
+ for(const delay of [0,.16]){
+   puff(740,.145,.23,delay);
+   note(168,78,.13,.075,delay,'triangle');
+   note(385,214,.08,.035,delay+.075);
+ }
+ if(!nextPassenger)notifyBun('Chugga, chugga…','Try starting farther to the left!',2);
+ else notifyBun('Chugga, chugga…',trainLine.length===2?'Who’s next in line?':'One more friend to the right!',2);
+}
+function updateTrain(){
+ if(family.little)return;
+ if(trainLine.length&&clock-lastCar>2){trainLine=[];nextPassenger=null}
+ if(nextPassenger&&!buns.includes(nextPassenger))nextPassenger=nextFriend(trainLine.at(-1));
+ if(clock<nextWhistle||(!ac&&!started&&lastAction===0)||warning||bannerTime>0||dragging!==null||stroke||trainLine.length)return;
+ nextWhistle=clock+74;
+ whistle(.22);
+ notifyBun('Choo choo…','A little train is looking for passengers.',2.5);
+}
+function trainWiggle(c,b){
+ if(b!==nextPassenger)return 0;
+ const motion=!reduced.matches,t=clock-lastCar;
+ const wave=motion?Math.sin(t*18):0;
+ c.save();
+ c.strokeStyle='#ab591d';c.lineWidth=6;
+ c.beginPath();c.arc(b.x,b.y,b.r+5+wave*1.6,0,Math.PI*2);c.stroke();
+ c.strokeStyle='#ffef77';c.lineWidth=4;c.stroke();
+ c.translate(b.x,b.y-b.r-16+wave*2);
+ c.fillStyle='#fff7a8';c.strokeStyle=ink;c.lineWidth=3;c.lineJoin='round';
+ c.beginPath();c.moveTo(-10,-5);c.lineTo(10,-5);c.lineTo(0,5);c.closePath();c.fill();c.stroke();
+ c.restore();
+ return .16*wave;
+}
+
 const directions=new Map([['ArrowLeft',-1],['KeyA',-1],['ArrowRight',1],['KeyD',1]]);
 function steer(dir,seconds){
  // Always start a reversal at the visible center, even if the pointer
@@ -2415,7 +2594,7 @@ function steer(dir,seconds){
  aim=clamp(clamp(aim,r,W-r)+dir*390*seconds,r,W-r);
 }
 document.addEventListener('keydown',e=>{
- if(sharing||keepsake.open)return;
+ if(sharing||keepsake.open||phase==='wish')return;
  if(book.open){if(e.code==='KeyC'&&!e.repeat)hideBook();return}
  if(e.code==='KeyC'&&!e.repeat){showBook();return}
  if(phase!=='play'){if(e.code==='KeyP'&&!e.repeat&&phase==='pause')resume();return}
