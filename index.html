@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Dumpling Drop! · 0.5</title>
+<title>Dumpling Drop! · 0.5.1</title>
 <meta name="theme-color" content="#f25443">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Dumpling Drop">
@@ -475,6 +475,18 @@ dialog.utility{width:min(412px,94vw);padding:20px 21px 24px;scrollbar-width:thin
 @media(max-width:360px){#tray{grid-template-columns:repeat(4,minmax(0,1fr))}}
 #tray:has(button:nth-child(11)){scrollbar-width:thin;scrollbar-gutter:stable}
 
+#toys{gap:7px}
+#toys button{white-space:nowrap;padding-inline:4px;font-size:clamp(16px,4.7vw,19px)}
+#toys #tidy{width:25%;flex:none}
+#toys #squish{background:#e84d37;color:#fff9e6;box-shadow:inset 0 -4px #b9322a,0 3px var(--ink)}
+#toys #squish[aria-pressed=true]{background:#226d5c;box-shadow:inset 0 -4px #115342,0 3px var(--ink)}
+#tray button[aria-pressed=true]{background:#fff4bd;outline:3px solid #217262;outline-offset:-3px}
+#playground.solo #garden{cursor:pointer}
+#playground.solo #headCount{color:#b43c2b}
+#playground.solo #gardenTip{font-size:15px;top:3%}
+@media(max-width:345px),(max-height:411px){#toys button{font-size:15px}}
+
+
 </style></head>
 <body>
 <main id="game" aria-label="Dumpling Drop!">
@@ -723,10 +735,10 @@ dialog.utility{width:min(412px,94vw);padding:20px 21px 24px;scrollbar-width:thin
 <div id="gardenTip" role="status"></div>
 </div>
 <div id="toybox">
-<section><h2>Invite a friend</h2><span id="headCount"></span></section>
+<section><h2 id="inviteTitle">Invite a friend</h2><span id="headCount"></span></section>
 <div id="tray" role="group" aria-label="Friends from your Bao Book"></div>
-<p>Drag to toss, tap to poke or rub to tickle. Hold still for a nap!</p>
-<div id="toys"><button id="nap">Nap time</button><button id="tidy">Clear</button></div>
+<p id="playHint">Press to squish, rub to tickle or drag to toss. Hold still for a nap!</p>
+<div id="toys"><button id="squish" aria-pressed="false">Squish</button><button id="nap">Nap time</button><button id="tidy">Clear</button></div>
 </div></div>
 </dialog>
 <dialog id="keepsake" class="card" aria-labelledby="secretTitle">
@@ -1039,6 +1051,10 @@ function bun(c,k,x,y,r,tilt=0,s=0,t=0,blink=false,hit=false,icon=false,pinch=0,b
  if(rainbow)rainbowDough(c,outline,time);
  if(b){c.translate(0,-b.u[18]*100/b.r+dent*Math.max(0,-Math.sin(pat?.angle||0))*14);c.scale(1-b.press,1+.88*b.press)}
  c.strokeStyle=rainbow?'#7439af37':rim+'75';c.lineWidth=23;c.save();c.translate(0,-7);c.stroke(outline);c.restore();
+ if(b?.soft){
+   const {sx,sy,x,y,shear}=b.soft;
+   c.translate(x,y);c.transform(sx,shear,shear,sy,0,0);
+ }
  path('M-86 53Q-56 102 28 91',null,light+'70',5);
  path('M-51 -50Q-51 -69 -26 -86Q-43 -65 -51 -50M-27 -44Q-26 -74 -12 -92Q-14 -59 -27 -44M5 -47Q9 -66 0 -85Q20 -66 5 -47M35 -51Q34 -68 14 -88Q40 -73 35 -51M57 -45L34 -80Q57 -64 57 -45',rainbow?'#942c7355':fold+'99');
  path('M-39 -59Q-35 -74 -21 -82M-10 -62L-6 -76M20 -61L15 -73',null,'#fffceb94',6);
@@ -1048,6 +1064,10 @@ function bun(c,k,x,y,r,tilt=0,s=0,t=0,blink=false,hit=false,icon=false,pinch=0,b
  c.restore();
  path(shape,null,ink,icon?8:clamp(295/r,4.6,10.2));
  if(b){
+   if(b.soft){
+     const {sx,sy,x,y,shear}=b.soft;
+     c.translate(x,y);c.transform(sx,shear,shear,sy,0,0);
+   }
    c.rotate(tilt+(pat?.tilt||0));
    if(pat)c.translate(-10*dent*Math.cos(pat.angle),-8*dent*Math.sin(pat.angle));
    c.scale(1-b.press+.32*(b.u[0]+b.u[12])/r,1+b.press*.88+.35*(b.u[6]+b.u[18])/r);
@@ -2301,6 +2321,10 @@ function postcardArt(c){
    const k={kuya:4,little:1,daddy:0}[id],blink=sleep||t%4.1>3.98;
    at(x,y,r/100,lean,()=>{
      bun(c,k,0,0,100,0,.017*sin(3*t),0,blink,false,false,0,body,id==='kuya'?'kuya':'');
+     if(body?.soft){
+       const {sx,sy,x,y,shear}=body.soft;
+       c.translate(x,y);c.transform(sx,shear,shear,sy,0,0);
+     }
      if(id==='kuya'){
        at(-62,-65,1.35,-.28+.06*sin(3*t),()=>{
          box(-24,2,52,9,4,'#ff7765',brown,2.5);star(0,-3,26);
@@ -3078,6 +3102,74 @@ $('settings').onclose=mix;
  }
 })();
 
+// The Playground can change a membrane's relaxed shape. Its ordinary
+// contact waves still run on top, and the same radii drive the outline,
+// neighbors and floor. No changes to the regular game's solver.
+const SoftToy=(()=>{
+ const {N,cs,sn}=Dough;
+ function attach(b){
+   b.soft={vel:new Float64Array(N),sx:1,sy:1,x:0,y:0,shear:0,moving:false};
+   return b;
+ }
+ // Pressure has a broad footprint, with a narrower dip right under the
+ // fingertip. Displaced filling spreads out to either side of the contact.
+ function step(b,dt,drive){
+   const s=b.soft;
+   if(!s.moving&&!drive)return;
+   const depth=drive?.depth||0,stretch=drive?.stretch||0;
+   const nx=drive?Math.cos(drive.angle):0,ny=drive?Math.sin(drive.angle):0;
+   const two=drive?.two,rate=drive?32:reduced.matches?14:8.6;
+   const drag=drive?1.85:reduced.matches?2:1.70;
+   const r=b.r,axial=1-depth,side=1+.86*depth;
+   let movement=0;
+   for(let i=0;i<N;i++){
+     let ratio=1;
+     if(drive){
+       const dot=cs[i]*nx+sn[i]*ny,d2=dot*dot;
+       const contact=(two?Math.abs(dot):Math.max(0,dot))**8;
+       ratio=1/Math.sqrt(d2/(axial*axial)+(1-d2)/(side*side));
+       // A cheek pulled outward draws a little material from the other side.
+       ratio+=depth*(two?.08:.10)*(1-d2)-depth*(two?.14:.36)*contact;
+       ratio+=stretch*(contact-.16*(1-d2));
+     }
+     const target=r*clamp(ratio,.49,1.34);
+     s.vel[i]+=dt*rate*((target-b.rest[i])*rate-drag*s.vel[i]);
+     b.rest[i]+=s.vel[i]*dt;
+     b.skin[i]=b.rest[i]+b.u[i];
+     movement=Math.max(movement,Math.abs(b.rest[i]-r),Math.abs(s.vel[i])/rate);
+   }
+   s.moving=!!drive||movement>.00035*r;
+   if(!s.moving){
+     s.vel.fill(0);
+     for(let i=0;i<N;i++){b.rest[i]=r;b.skin[i]=r+b.u[i]}
+   }
+   // The face moves with the dough, including off-center and diagonal presses.
+   s.sx=(b.rest[0]+b.rest[12])/(2*r);
+   s.sy=(b.rest[6]+b.rest[18])/(2*r);
+   s.x=(b.rest[0]-b.rest[12])*44/r;
+   s.y=(b.rest[6]-b.rest[18])*44/r;
+   s.shear=(b.rest[3]+b.rest[15]-b.rest[9]-b.rest[21])*.16/r;
+ }
+ function drive(g,time,solo){
+   const b=g.b,r=b.r;
+   if(g.slept||g.rub)return null;
+   if(g.second){
+     const dx=g.second.x-g.x,dy=g.second.y-g.y;
+     return {angle:Math.atan2(dy,dx),depth:clamp(.08+(g.span-Math.hypot(dx,dy))/(1.7*r),.015,.408),two:true};
+   }
+   if(g.drag)return {angle:0,depth:.113,two:true};
+   const dx=g.x-g.x0,dy=g.y-g.y0,along=(dx*g.nx+dy*g.ny)/r;
+   const hold=clamp((time-g.since)/.43,0,1);
+   const pull=solo&&g.edge?clamp(along*1.12,0,.335):0;
+   const pen=g.pen?g.pressure*.24:0;
+   const depth=clamp(.10+hold*.201+pen-along*.53,.02,solo?.397:.36);
+   // A sideways stroke rolls the pressure point across the dough.
+   const roll=solo?clamp((dy*g.nx-dx*g.ny)/r,-1,1)*.78:0;
+   return {angle:g.angle+roll,depth:depth*(1-clamp(pull/.25,0,1)),stretch:pull};
+ }
+ return {attach,step,drive};
+})();
+
 // The garden owns its clock, particles, input and bodies. Leaving it reveals
 // the still-open Book. Only the game's normal resume path restarts the round.
 const gardenFrame=(()=>{
@@ -3092,6 +3184,7 @@ const gardenFrame=(()=>{
    $('gardenTip').textContent=text;tipEnd=t+life;
  }
  function refresh(){
+   if(picnic)return;
    $('headCount').textContent=group.length+' / '+max;
    $('tidy').disabled=$('nap').disabled=!group.length;
    const n=group.filter(b=>b.nap!==null).length;
@@ -3120,6 +3213,7 @@ const gardenFrame=(()=>{
      if(friend.variant||friend.guest)button.className='special';
      button.onclick=()=>{
        unlock();
+       if(picnic){showToy(friend);note(534,695,.15,.05);return}
        if(group.length>=max){message('A full picnic! Clear to start again.');return}
        // Prefer open spots rather than launching a second bun inside a friend.
        const spots=[300,174,426,65,535,240,360];
@@ -3129,12 +3223,11 @@ const gardenFrame=(()=>{
      };
    }
  }
- function invite(friend,x,y){
-   const r=friend.guest==='little'?45:friend.k===8?69:51+friend.k*1.6;
+ function invite(friend,x,y,r=friend.guest==='little'?45:friend.k===8?69:51+friend.k*1.6){
    // The non-merging top tier handles contacts. Costumes stay visual here.
    const b=Object.assign(Dough.make(r,x,y),{k:8,friend,id:++serial,nap:null,spread:false,
      reaction:'',until:0,wiggle:0,bonds:new Map(),pat:{angle:0,dent:0,look:'',tilt:0}});
-   group.push(b);focus=b;refresh();
+   group.push(SoftToy.attach(b));focus=b;refresh();
  }
  function enter(){
    palette();
@@ -3148,10 +3241,10 @@ const gardenFrame=(()=>{
    unlock();
  }
  function leave(){
-   grip=null;panel.close();mix();
+   zoom(false);grip=null;panel.close();mix();
  }
  $('playTogether').onclick=enter;$('leaveGarden').onclick=leave;
- panel.oncancel=e=>{e.preventDefault();leave()};
+ panel.oncancel=e=>{e.preventDefault();if(picnic)zoom(false);else leave()};
  $('tidy').onclick=()=>{
    group=[];particles=[];grip=focus=null;lastBond=-1;refresh();message('Who wants to play?',4);
    note(523,270,.2,.053);
@@ -3199,19 +3292,77 @@ const gardenFrame=(()=>{
    const rect=pad.getBoundingClientRect();
    return [(e.clientX-rect.left-pad.clientLeft)*600/pad.clientWidth,(e.clientY-rect.top-pad.clientTop)*440/pad.clientHeight];
  }
+ const hint=$('playHint'),oldHint=hint.textContent,aria=pad.getAttribute('aria-label');
+ let picnic=null;
+ function showToy(friend){
+   grip=null;particles=[];group=[];
+   const r=friend.variant||friend.guest||friend.k===8?117:138;
+   invite(friend,300,floor-r,r);
+   for(const [i,el] of Array.from($('tray').children).entries()){
+     el.setAttribute('aria-label','Squish '+choices[i].name);
+     el.setAttribute('aria-pressed',String(choices[i]===friend));
+   }
+   $('headCount').textContent=friend.name;
+   $('gardenTip').textContent='';tipEnd=0;
+ }
+ function zoom(on){
+   if(on===!!picnic)return;
+   grip=null;
+   panel.classList.toggle('solo',on);
+   $('nap').hidden=$('tidy').hidden=on;
+   $('squish').setAttribute('aria-pressed',String(on));
+   $('squish').textContent=on?'Back to friends':'Squish';
+   $('inviteTitle').textContent=on?'Pick a squishy':'Invite a friend';
+   hint.textContent=on?'Press and knead, pull a cheek or pinch with two fingers. Let go and watch!':oldHint;
+   pad.setAttribute('aria-label',on?'Hold Space to squish. Left and right choose another friend.':aria);
+   if(on){
+     picnic={group,particles,t,night,focus};night=0;
+     const friend=focus?.friend||choices[0];
+     showToy(friend);
+   }else{
+     ({group,particles,t,night,focus}=picnic);picnic=null;
+     for(const [i,el] of Array.from($('tray').children).entries()){
+       el.setAttribute('aria-label','Invite '+choices[i].name);
+       el.removeAttribute('aria-pressed');
+     }
+     refresh();$('gardenTip').textContent='';tipEnd=0;
+   }
+ }
+ $('squish').onclick=()=>{unlock();zoom(!picnic);note(520,780,.17,.044)};
+ function grab(b,x,y,id){
+   const dx=x-b.x,dy=y-b.y,edge=Math.hypot(dx,dy)>.31*b.r;
+   const angle=edge?Math.atan2(dy,dx):-pi/2;
+   grip={id,b,x,y,x0:x,y0:y,dx:-dx,dy:-dy,since:t,travel:0,drag:false,rub:false,slept:false,
+     angle,edge,nx:Math.cos(angle),ny:Math.sin(angle),pressed:false};
+   b.pat.angle=angle;b.pat.dent=.24;
+ }
  pad.onpointerdown=e=>{
-   if(grip||e.button!==0)return;
+   if(e.button!==0)return;
    const [x,y]=point(e);
-   const b=group.slice().reverse().find(b=>Math.hypot(x-b.x,y-b.y)<b.r*1.14);
-   if(!b){message('Tap a face or invite a friend.');return}
+   if(grip){
+     if(grip.second||grip.id===e.pointerId||grip.id==='key')return;
+     pad.setPointerCapture(e.pointerId);
+     grip.second={id:e.pointerId,x,y};
+     grip.span=Math.hypot(grip.x-x,grip.y-y);
+     grip.slept=grip.rub=grip.drag=false;
+     if(grip.b.nap!==null){grip.b.nap=null;refresh()}
+     return;
+   }
+   const b=group.slice().reverse().find(b=>{
+     const dx=x-b.x,dy=y-b.y;
+     return Math.hypot(dx,dy)<Dough.sample(b,Math.atan2(dy,dx)*Dough.N/(2*pi))+b.r*.16;
+   });
+   if(!b){message(picnic?'Press a cheek!':'Tap a face or invite a friend.');return}
    pad.setPointerCapture(e.pointerId);unlock();focus=b;
-   grip={id:e.pointerId,b,x,y,x0:x,y0:y,dx:b.x-x,dy:b.y-y,since:t,travel:0,drag:false,rub:false,slept:false};
-   b.pat.angle=Math.atan2(y-b.y,x-b.x);b.pat.dent=.78;
+   grab(b,x,y,e.pointerId);grip.pen=e.pointerType==='pen';grip.pressure=e.pressure;
  };
  pad.onpointermove=e=>{
-   if(!grip||grip.id!==e.pointerId)return;
+   if(!grip)return;
    const [x,y]=point(e),g=grip,b=g.b;
-   g.travel+=Math.hypot(x-g.x,y-g.y);g.x=x;g.y=y;
+   if(g.second?.id===e.pointerId){g.second.x=x;g.second.y=y;return}
+   if(g.id!==e.pointerId)return;
+   g.travel+=Math.hypot(x-g.x,y-g.y);g.x=x;g.y=y;g.pressure=e.pressure;
+   if(g.second||picnic)return;
    const distance=Math.hypot(x-g.x0,y-g.y0);
    if(!g.drag&&!g.rub&&!g.slept&&g.travel>48&&g.travel-distance>22){
      g.rub=true;tickle(b);
@@ -3219,20 +3370,44 @@ const gardenFrame=(()=>{
    if(!g.drag&&distance>b.r*.65){
      g.drag=true;b.nap=null;g.slept=false;refresh();
    }
-   if(g.drag)return;
-   b.pat.angle=Math.atan2(y-b.y,x-b.x);
+   if(g.rub)b.pat.angle=Math.atan2(y-b.y,x-b.x);
  };
  function release(e){
-   if(!grip||grip.id!==e.pointerId)return;
+   if(!grip||(grip.id!==e.pointerId&&grip.second?.id!==e.pointerId))return;
    const g=grip,b=g.b;grip=null;
    if(g.drag){react(b,'surprise',.5);soundDrop(b.r)}
-   else if(!g.rub&&!g.slept)poke(b);
+   else if(g.slept)return;
    else if(g.rub)b.vy=-230;
+   else if(g.pressed||g.second||picnic){
+     react(b,g.second?'love':'grin',.84);
+     note(225+13*b.friend.k,542,.24,.065);
+     note(510,750,.18,.023,.085);puff(1400,.11,.038);
+     if(!picnic&&b.nap!==null)wake(b);
+   }else poke(b);
  }
  pad.onpointerup=release;
- pad.onpointercancel=pad.onlostpointercapture=e=>{if(e.pointerId===grip?.id)grip=null};
- window.addEventListener('blur',()=>{grip=null});
+ pad.onpointercancel=pad.onlostpointercapture=e=>{
+   if(e.pointerId===grip?.id||e.pointerId===grip?.second?.id)grip=null;
+ };
+ const cancelGrip=()=>{grip=null};
+ window.addEventListener('blur',cancelGrip);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelGrip()});
+ pad.onblur=()=>{if(grip?.id==='key')cancelGrip()};
+ pad.onkeyup=e=>{if(e.code==='Space'&&grip?.id==='key')release({pointerId:'key'})};
  pad.onkeydown=e=>{
+   if(picnic){
+     if(!['ArrowLeft','ArrowRight','Space','Enter'].includes(e.code))return;
+     e.preventDefault();
+     if(e.repeat||grip)return;
+     if(e.code==='Space'){unlock();grab(focus,focus.x,focus.y,'key')}
+     else if(e.code==='Enter')zoom(false);
+     else{
+       const i=choices.indexOf(focus.friend);
+       showToy(choices[(i+(e.code==='ArrowLeft'?-1:1)+choices.length)%choices.length]);
+     }
+     return;
+   }
+
    if(!group.length||e.repeat)return;
    const i=group.indexOf(focus);
    if(e.code==='ArrowRight'||e.code==='ArrowLeft')focus=group[(i+(e.code==='ArrowRight'?1:-1)+group.length)%group.length];
@@ -3270,20 +3445,29 @@ const gardenFrame=(()=>{
    t+=dt;
    if(tipEnd&&t>tipEnd){message('',0);tipEnd=0}
    const g=grip;
-   if(g&&!g.drag&&!g.rub&&!g.slept&&t-g.since>.74){nap(g.b);g.slept=true}
+   if(g&&!g.drag&&!g.rub&&!g.slept){
+     if(!g.pressed&&(t-g.since>.166||g.second)){
+       g.pressed=true;buzz(9);puff(760,.18,.07);note(270,116,.21,.037);
+     }
+     if(!picnic&&!g.second&&t-g.since>1.35){nap(g.b);g.slept=true}
+   }
    for(const b of group){
      const active=g?.b===b;
      if(active&&g.drag){
        const x=clamp(g.x+g.dx,b.r,600-b.r),y=clamp(g.y+g.dy,b.r,floor-b.r);
        b.vx=clamp((x-b.x)*23,-830,830);b.vy=clamp((y-b.y)*23-54,-900,900);
      }
-     const press=active&&!g.slept?(g.drag?.11:.21):0;
-     Dough.setPress(b,b.press+(press-b.press)*.18);
-     b.pat.dent=active&&!g.slept?.84:b.pat.dent*.91;
+     SoftToy.step(b,dt,active?SoftToy.drive(g,t,picnic):null);
+     b.pat.dent=active&&!g.slept?(g.rub?.73:.05):b.pat.dent*.91;
+     if(picnic){
+       // Keep the toy on the grass even as the base widens or contracts.
+       b.x=300;b.y=floor-Dough.bound(b,'y',1);b.vx=b.vy=0;
+     }
    }
    Dough.step(group,600,floor,[]);
    for(const b of group){
-     if(b.y<b.r){b.y=b.r;b.vy=Math.max(0,-b.vy*.25)}
+     const top=Dough.bound(b,'y',-1);
+     if(b.y<top){b.y=top;b.vy=Math.max(0,-b.vy*.25)}
      if(b.hit>365&&b!==g?.b&&b.nap===null){b.wiggle=t+.48;soundLanding(b.r,b.hit)}
      neighbors(b);
    }
@@ -3337,11 +3521,11 @@ const gardenFrame=(()=>{
        oval(0,0,3.5,12,ink);
      });
    }
-   for(const b of group)oval(b.x,floor,b.r*clamp(b.y/330,.4,1),8,'#37522641');
+   for(const b of group)oval(b.x,floor,b.r*b.soft.sx*(picnic?.97:clamp(b.y/330,.4,1)),picnic?15:8,'#37522641');
    for(const b of group){
      const {k,variant,guest}=b.friend,elapsed=t-b.nap,sleep=b.nap!==null;
      const g=grip?.b===b?grip:null;
-     const wobble=reduced.matches?0:Math.max(0,b.wiggle-t)*Math.sin(t*29)*.27;
+     const wobble=reduced.matches?0:Math.max(0,b.wiggle-t)*Math.sin(t*29)*(picnic?.095:.27);
      b.pat.look=sleep?(elapsed<.85?'yawn':'cozy'):g?.rub?'grin':g&&!g.drag?'squint':b.until>t?b.reaction:'';
      b.shimmer=u;
      if(guest)art.guest(guest,b.x,b.y,b.r,u,wobble,sleep,b);
@@ -3352,9 +3536,9 @@ const gardenFrame=(()=>{
        const x=clamp(b.x+25+wave*14,20,565),y=Math.max(45,b.y-b.r-6-wave*35);
        c.strokeText('z',x,y);c.fillText('z',x,y);c.font='19px Lilita';c.strokeText('z',x+17,y-18);c.fillText('z',x+17,y-18);
      }
-     if(g&&!g.drag&&!g.rub&&!g.slept||focus===b&&pad.matches(':focus-visible')){
+     if(!picnic&&((g&&!g.second&&!g.drag&&!g.rub&&!g.slept&&t-g.since>.48)||(!g&&focus===b&&pad.matches(':focus-visible')))){
        c.beginPath();c.strokeStyle='#fffbe2';c.lineWidth=5;
-       c.arc(b.x,b.y,b.r+7,-pi/2,pi*2*(g?clamp((t-g.since)/.74,0,1):1)-pi/2);c.stroke();
+       c.arc(b.x,b.y,b.r+7,-pi/2,pi*2*(g?clamp((t-g.since-.48)/.87,0,1):1)-pi/2);c.stroke();
      }
    }
    particles=particles.filter(p=>t-p.at<1.04);
