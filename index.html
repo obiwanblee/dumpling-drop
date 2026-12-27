@@ -52,13 +52,18 @@ h2{font:32px/1 Lilita;color:var(--red);margin:0;letter-spacing:.3px}
 .step:last-child:after{display:none}
 .step:nth-child(4){grid-area:2/3}
 .step:nth-child(6){grid-area:2/1}
-nav{left:919px;top:97px;display:flex;gap:26px}
+nav{left:848px;top:102px;display:flex;gap:6px;z-index:2}
+#fullscreen[aria-pressed=false] .shrink,#fullscreen[aria-pressed=true] .expand{display:none}
+#fullscreen[aria-pressed=true]{background:#b9f1e1;box-shadow:inset 0 4px #edfff7,inset 0 -5px #73cdb6,0 4px var(--ink),0 9px #743f242b}
+html{background:#96d9d2}
+#game{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#stage{left:calc(50% + var(--offsetX,0px));top:calc(50% + var(--offsetY,0px))}
 button{font:26px Fredoka;font-weight:700;cursor:pointer;transition:transform .12s}
 button:focus-visible{outline:5px solid #227889;outline-offset:6px}
-nav button{width:66px;height:66px;border-radius:50%;border-width:4px;display:grid;place-items:center;box-shadow:inset 0 4px #fffdf1,inset 0 -5px #ffda99,0 4px var(--ink),0 9px #743f242b}
+nav button{width:56px;height:56px;padding:0;border-radius:50%;border-width:4px;display:grid;place-items:center;box-shadow:inset 0 4px #fffdf1,inset 0 -5px #ffda99,0 4px var(--ink),0 9px #743f242b}
 button:hover{transform:translateY(-3px);filter:brightness(1.04)}
 button:active{transform:translateY(3px)}
-nav svg{width:36px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+nav svg{width:32px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
 #play{left:302px;width:556px;top:0;height:820px;pointer-events:none}
 #play>*{position:absolute}
 #floorShadow{width:106%;left:-3%;height:56px;bottom:-17px;background:#af4c2847;border-radius:50%}
@@ -87,8 +92,7 @@ dialog button{width:100%;margin-top:19px;padding:10px;border-width:4px;font-size
 .compact #scenery{height:1150px}
 .compact #awning{height:1150px;margin-top:-45px}
 .compact #cat,.compact #tea,.compact #guide h2,.compact #hint svg{display:none}
-.compact #logo{width:230px;left:8px;top:43px}
-.compact nav{left:416px;top:68px}
+.compact #logo{width:202px;left:6px;top:51px}
 .compact #play{left:22px;top:166px}
 .compact #scores,.compact #next{top:192px;padding:10px;border-radius:22px;height:104px;width:194px;display:flex;align-items:center;justify-content:space-evenly}
 .compact #scores{left:23px}
@@ -115,9 +119,9 @@ dialog button{width:100%;margin-top:19px;padding:10px;border-width:4px;font-size
 .compact #score,.compact #best{font-size:26px}
 .compact #scores{width:210px}
 
-nav{left:851px;gap:10px}
-.compact nav{left:257px;top:75px;gap:10px}
-.compact nav button{width:72px;height:72px}
+.compact nav{left:218px;top:78px;gap:8px}
+.compact nav button{width:66px;height:66px}
+.compact nav svg{width:36px}
 #slash,#catWorried,#catBed,#hearts,#zzz,[data-mood=asleep] #smile,[data-mood=worried] #smile{display:none}
 .silent #slash,[data-mood=worried] #catWorried,[data-mood=asleep] #catBed,[data-mood=asleep] #zzz,[data-mood=cheering] #hearts{display:inline}
 #cat{overflow:visible}
@@ -398,6 +402,10 @@ body{touch-action:auto}
 <button id="sound" aria-label="Mute" title="Sound (M)"><svg viewBox="0 0 40 40"><path d="M6 14H12L21 6V34L12 26H6Z" stroke-width="4" fill="currentColor"/><path id="waves" d="M27 14Q32 20 27 26M32 9Q42 20 32 31" stroke-width="4" fill="none"/></svg></button>
 <button id="music" aria-label="Music" title="Background music"><svg viewBox="0 0 40 40" fill="currentColor" stroke-width="3.5"><path d="M14 29V11L33 6V25" fill="none"/><path d="M14 15L33 10V6L14 11Z"/><ellipse cx="9" cy="30" rx="5.5" ry="4"/><ellipse cx="28" cy="26" rx="5.5" ry="4"/><path id="slash" d="M5 5L35 35" stroke-width="5"/></svg></button>
 <button id="share" aria-label="Share game" title="Share game"><svg aria-hidden="true" viewBox="0 0 40 40"><use href="#shareIcon"/></svg></button>
+<button id="fullscreen" title="Enter fullscreen (F)" aria-label="Enter fullscreen" aria-keyshortcuts="F" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 40 40" fill="none" stroke-width="5">
+<path class="expand" d="M6 15V6H15M25 6H34V15M34 25V34H25M15 34H6V25"/>
+<path class="shrink" d="M6 15H15V6M25 6V15H34M34 25H25V34M15 34V25H6"/>
+</svg></button>
 <button id="pause" title="Pause (P)" aria-label="Pause"><svg viewBox="0 0 40 40"><path d="M13 9V31M27 9V31" stroke-width="8"/></svg></button>
 </nav>
 <div id="play">
@@ -825,7 +833,12 @@ for(let i=0;i<R.length;i++){
 const touch=matchMedia('(pointer:coarse)').matches;
 let compact,boardScale=2;
 function resize(){
- const w=innerWidth,h=innerHeight,initialized=compact!==undefined;
+ // Center the controls in the unobstructed area when the browser bars
+ // disappear or a phone rotates. Leave the scenery edge to edge.
+ const safe=getComputedStyle($('game'));
+ const left=parseFloat(safe.paddingLeft),right=parseFloat(safe.paddingRight);
+ const top=parseFloat(safe.paddingTop),bottom=parseFloat(safe.paddingBottom);
+ const w=innerWidth-left-right,h=innerHeight-top-bottom,initialized=compact!==undefined;
  compact=w/h<.87;
  document.body.classList.toggle('compact',compact);
  const scale=Math.min(w/(compact?600:1160),h/(compact?1150:900));
@@ -839,7 +852,9 @@ function resize(){
  }
  const style=document.documentElement.style;
  style.setProperty('--zoom',scale);
- style.setProperty('--wide',(w/scale+10)+'px');
+ style.setProperty('--wide',(innerWidth/scale+10)+'px');
+ style.setProperty('--offsetX',(left-right)/2+'px');
+ style.setProperty('--offsetY',(top-bottom)/2+'px');
  $('controls').innerText=touch?'Hold to squeeze · Tap a bun to poke':'Click to drop  •  Hold to squeeze  •  Click a bun to poke';
 }
 resize();window.addEventListener('resize',resize);
@@ -1832,6 +1847,53 @@ canvas.addEventListener('lostpointercapture',releasePointer);
 canvas.addEventListener('pointercancel',releasePointer);
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 
+// Use the whole document so the pause, share and collection dialogs remain
+// in the same fullscreen view as the board.
+const fullButton=$('fullscreen'),fullRoot=document.documentElement;
+let fullPending=false;
+function inFullscreen(){
+ return !!(document.fullscreenElement||document.webkitFullscreenElement);
+}
+function syncFullscreen(){
+ const on=inFullscreen(),label=on?'Exit fullscreen':'Enter fullscreen';
+ fullButton.setAttribute('aria-pressed',String(on));
+ fullButton.setAttribute('aria-label',label);
+ fullButton.title=label+' (F)';
+ resize();
+}
+function fullscreenUnavailable(){
+ const tip=window.self!==window.top?'Open the game in its own browser tab.':
+   touch?'Try adding the game to your Home Screen.':'Try your browser’s fullscreen command.';
+ notifyBun('Fullscreen unavailable',tip,4);
+}
+async function toggleFullscreen(){
+ if(fullPending||phase!=='play'||sharing)return;
+ const leaving=inFullscreen();
+ const request=fullRoot.requestFullscreen||fullRoot.webkitRequestFullscreen;
+ const exit=document.exitFullscreen||document.webkitExitFullscreen;
+ const allowed=document.fullscreenEnabled??document.webkitFullscreenEnabled;
+ if(!leaving&&(!request||allowed===false)){fullscreenUnavailable();return}
+ fullPending=true;
+ try{
+   if(leaving)await exit.call(document);
+   else await request.call(fullRoot);
+ }catch{
+   if(leaving&&inFullscreen())notifyBun('Exit fullscreen','Use your browser’s exit control.',4);
+   else if(!leaving&&!inFullscreen())fullscreenUnavailable();
+ }finally{
+   fullPending=false;
+   syncFullscreen();
+ }
+}
+fullButton.onclick=e=>{
+ if(e.detail)fullButton.blur();
+ toggleFullscreen();
+};
+for(const name of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(name,syncFullscreen);
+for(const name of ['fullscreenerror','webkitfullscreenerror'])document.addEventListener(name,()=>{
+ if(!inFullscreen())fullscreenUnavailable();
+});
+
 const directions=new Map([['ArrowLeft',-1],['KeyA',-1],['ArrowRight',1],['KeyD',1]]);
 function steer(dir,seconds){
  // Always start a reversal at the visible center, even if the pointer
@@ -1845,6 +1907,15 @@ document.addEventListener('keydown',e=>{
  if(e.code==='KeyC'&&!e.repeat){showBook();return}
  if(phase!=='play'){if(e.code==='KeyP'&&!e.repeat&&phase==='pause')resume();return}
  if(e.code==='Tab')return;
+ if(e.code==='KeyF'&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.isComposing){
+   e.preventDefault();
+   if(!e.repeat)toggleFullscreen();
+   return;
+ }
+ if(e.code==='Escape'&&inFullscreen()){
+   if(!e.repeat)toggleFullscreen();
+   return;
+ }
  if((e.code==='Enter'||e.code==='Space')&&document.activeElement.tagName==='BUTTON'&&document.activeElement.matches(':focus-visible'))return;
  if(['Space','Enter','ArrowLeft','ArrowRight','KeyA','KeyD','KeyP','Escape','KeyM','KeyB'].includes(e.code))e.preventDefault();
  if(e.repeat)return;
