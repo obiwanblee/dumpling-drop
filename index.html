@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Dumpling Drop! · 0.3</title>
+<title>Dumpling Drop! · 0.4</title>
 <meta name="theme-color" content="#f25443">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Dumpling Drop">
@@ -253,6 +253,46 @@ body{touch-action:auto}
 #stamps.rareGrid button:nth-child(5){grid-column:2/span 2}
 #stamps.rareGrid canvas{max-width:99%}
 
+#book #ticket{width:100%;margin:11px 0 0;padding:8px 14px;border:2px dashed #b36a30;background:#ffdf8b;color:#793e20;border-radius:11px;font:19px Lilita}
+#ticket span{color:#b75420;margin:0 9px}
+#keepsake{width:min(488px,94vw);padding:15px 18px 20px;max-height:95dvh;background:linear-gradient(#fff9e5,#ffedc4);scrollbar-width:thin}
+#keepsake header{display:flex;align-items:center;justify-content:space-between}
+#secretTag{font:15px Lilita;letter-spacing:1.2px;color:#27695f;text-transform:uppercase}
+#keepsake button{margin:0}
+#keepsake #leaveStory{background:#ffdf95;width:36px;height:36px;border:3px solid var(--ink);padding:0;box-shadow:none;font:29px/1 Lilita}
+#secretTitle{font:clamp(27px,7.7vw,39px)/1.04 Lilita;color:#b93a25;text-shadow:0 2px #ffce80;margin:2px 0 12px}
+#keepsake #sceneButton{position:relative;display:block;padding:0;border:3px solid var(--ink);border-radius:19px;overflow:hidden;box-shadow:0 4px #eab574;touch-action:none;-webkit-touch-callout:none}
+#keepsake #sceneButton:hover,#keepsake #sceneButton:active{transform:none;filter:none}
+#scene{display:block;width:100%;height:auto;pointer-events:none}
+#holdBar{position:absolute;bottom:0;left:0;width:100%;height:7px;background:#ffe75a;transform-origin:left center;transform:scaleX(0)}
+#caption{font-size:17px;line-height:1.28;margin:17px 2px 11px}
+#keepsakePages:not([hidden]){display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+#keepsakePages button{border:2px solid #da9c5d;box-shadow:none;background:#fffaf0;width:auto;padding:7px 10px;font-size:16px}
+#keepsakePages button[aria-pressed=true]{color:white;background:#236854;border-color:#236854}
+#keepsake #depart{margin-top:13px;background:#eb5439;color:#fff8eb;font:24px Lilita;padding:9px;box-shadow:inset 0 -5px #be3925,0 3px var(--ink)}
+#letter{padding:9px 17px;text-align:left;background:#fffcf3;color:#693429;border-radius:12px;box-shadow:0 3px #f1c686;font:600 19px/29px Fredoka}
+#letter p{margin:0 0 10px}
+#letter p:not(:last-child){background:repeating-linear-gradient(transparent 0 28px,#d2e2e1 28px 29px)}
+#letter p:last-child{font:25px/29px Lilita;color:#984228;margin:0}
+#letter span{color:#e94145}
+#keepsake[data-page="letter"] #sceneButton{width:42%;margin:0 auto 10px}
+@media(max-height:650px) and (orientation:landscape){
+ #keepsake{width:min(94vw,830px);padding:10px 14px 16px}
+ #keepsake #sceneButton,#keepsake[data-page="letter"] #sceneButton{width:min(49%,92dvh);float:left;margin:0 14px 5px 0}
+ #secretTitle{font-size:26px;margin:-6px 0 8px}
+ #keepsake #depart{width:40%;font-size:18px}
+ #caption{font-size:15px;margin:6px 2px 10px}
+ #letter{font-size:15px;line-height:20px;background:#fffaf0;overflow:hidden}
+ #letter p{margin-bottom:4px}
+ #letter p:not(:last-child){background:none}
+ #letter p:last-child{font-size:19px;line-height:20px}
+}
+@media(max-width:430px){
+ #keepsake{padding:10px 12px 17px}
+ #caption{font-size:16px}
+ #keepsakePages button{font-size:14px;padding:7px}
+}
+
 </style></head>
 <body>
 <main id="game" aria-label="Dumpling Drop!">
@@ -430,6 +470,7 @@ body{touch-action:auto}
 <button id="install" hidden>Install game</button></dialog>
 <dialog id="book" class="card" aria-labelledby="bookTitle">
 <header><h1 id="bookTitle">Bao Book</h1><span id="progress"></span><button id="closeBook" aria-label="Close book" autofocus>×</button></header>
+<button id="ticket" hidden><span aria-hidden="true">★</span> Secret ticket <span aria-hidden="true">★</span></button>
 <div id="bookTabs"><button>Dumplings</button><button>Rares</button><button>Badges</button></div>
 <div id="entry" aria-live="polite"><canvas id="portrait" width="280" height="280"></canvas><div><small id="type"></small><h2 id="entryName"></h2><p id="story"></p></div></div>
 <div id="example" hidden>
@@ -439,6 +480,20 @@ body{touch-action:auto}
 </div>
 <div id="stamps"></div><div id="rewards"></div>
 <p id="bookTip"></p>
+</dialog>
+<dialog id="keepsake" class="card" aria-labelledby="secretTitle">
+<header><span id="secretTag"></span><button id="leaveStory" aria-label="Close story" autofocus>×</button></header>
+<h1 id="secretTitle"></h1>
+<button id="sceneButton"><canvas id="scene" width="1200" height="880" aria-hidden="true"></canvas><span id="holdBar"></span></button>
+<div id="letter" hidden>
+ <p>To Kuya and Little Bao,</p>
+ <p>I made this little world for you.</p>
+ <p>No matter how big you get, you’ll always be my little dumplings.</p>
+ <p>Love,<br>Daddy <span>♥</span></p>
+</div>
+<p id="caption" aria-live="polite"></p>
+<div id="keepsakePages"></div>
+<button id="depart">All aboard!</button>
 </dialog>
 <dialog id="shareSheet" class="card" aria-labelledby="shareHeading">
 <h1 id="shareHeading">Share the game</h1>
@@ -769,7 +824,7 @@ function bun(c,k,x,y,r,tilt=0,s=0,t=0,blink=false,hit=false,icon=false,pinch=0,b
    else if(sparkle&&!blink){oval(0,0,14,16,ink);glint(c,0,0,12,time,1.5)}
    else if(blink||k===2||k===7){path(k===2&&!blink?'M-12 -2Q-1 12 12 -3':'M-12 3Q0 -12 12 3',null,ink,7)}
    else{
-     if(k===4)path('M-16 -26Q-8 -22 4 -29',null,ink,5);
+     if(k===4&&id!=='kuya')path('M-16 -26Q-8 -22 4 -29',null,ink,5);
      if(k===6)path('M-11 -22L6 -30',null,ink,6);
      oval(0,0,k===5?14:10,k===5?17:13,ink);oval(2*i-2,-5,3.6,4,'#fff9e7');
      if(k===5)oval(5,6,3,3,'white');
@@ -778,7 +833,7 @@ function bun(c,k,x,y,r,tilt=0,s=0,t=0,blink=false,hit=false,icon=false,pinch=0,b
  }
  if(mood==='yawn'){oval(0,29,13,17,ink);oval(0,37,8,6,'#fd937e')}
  else if(mood==='cozy'||mood==='squint')path('M-14 26Q-7 35 0 26Q7 35 14 26',null,ink,6);
- else if(mood==='surprise'||(!mood&&b?.watch>.65&&!b?.happy)){oval(0,30,8,9,ink)}else if(mood||k===1||k===7||b?.happy){
+ else if(mood==='surprise'||(!mood&&b?.watch>.65&&!b?.happy)){oval(0,30,8,9,ink)}else if(mood||k===1||k===7||id==='kuya'||b?.happy){
    path('M-14 23Q0 27 14 23C14 49 -14 49 -14 23',ink,ink,5);
    path('M-10 34Q0 27 10 34Q0 49 -10 34','#ff807d');
  }else if(k===3||k===8||k===0){
@@ -897,7 +952,7 @@ function scoreUI(){
  document.body.classList.toggle('bigNumber',best>=100000);
 }
 function start(){
- clearRoundEffects();
+ clearRoundEffects();resetTicket();
  pressTime=squeeze=clock=score=cool=combo=comboTimer=warning=lastAction=saveAt=cheer=0;
  petAt=-20;particles=[];buns=[];aim=W/2;kind=1;next=0;showWin=true;started=dirty=false;
  for(const [k,x,y] of [[2,41,709],[1,113,717],[4,204,689],[0,286,724],[3,361,700],[2,436,709],[0,77,647],[3,155,587],[2,279,598],[1,396,609],[0,334,571]])add(k,x,y);
@@ -1165,6 +1220,7 @@ function direction(b,x,y){
  return Math.hypot(dx,dy)<b.r*.29 ? -Math.PI/2 : Math.atan2(dy,dx);
 }
 function pokeBun(b,x,y,tap=true){
+ const wasSparkle=b.rare==='sparkle';
  const prev=b.pat;
  const count=prev&&clock-prev.at<.85 ? prev.count%3+1 : 1;
  const taps=tap?(prev&&clock-prev.at<.85?(prev.taps||0)%3+1:1):0;
@@ -1176,6 +1232,7 @@ function pokeBun(b,x,y,tap=true){
  if(taps===3)sparkleTap(b);
  else if(b.rare==='sparkle'||b.rare==='rainbow')glitterBurst(b,6);
  soundPoke(b.k,count);
+ if(tap)secretPoke(b,wasSparkle);
 }
 function sweep(b,x,y){
  if(stroke.b!==b){
@@ -1455,6 +1512,7 @@ function showEntry(id){
  for(const tile of $('stamps').children)tile.setAttribute('aria-pressed',String(+tile.dataset.id===id));
 }
 function renderBook(){
+ $('ticket').hidden=!(family.kuya||family.little);
  $('progress').textContent=seen()+' / '+(friends.length+rareIds.length);
  tabs.forEach((e,i)=>e.setAttribute('aria-pressed',String(i===section)));
  const badges=section===2;
@@ -1560,7 +1618,12 @@ function animateBook(now){
 let petAt=-20,friendHearts=[];
 function petChef(){
  if(phase!=='play'||dragging!==null||stroke)return;
- unlock();lastAction=clock;cheer=1.75;
+ unlock();
+ const sleeping=$('cat').dataset.mood==='asleep';
+ lastAction=clock;cheer=1.75;
+ if(sleeping&&family.rides>=5&&!family.daddy){
+   family.daddy=true;storeFamily();showStory('daddy');return;
+ }
  if(clock>=petAt&&clock-petAt<.35)return;
  petAt=clock;
  for(let i=0;i<6;i++)note(105+i*3,78,.136,.061,i*.076,'triangle');
@@ -1652,7 +1715,7 @@ function save(){
  if(!started||phase==='over')return;
  const bodies=buns.map(({k,rare,x,y,vx,vy,u,v,press,pressure,born,lean,blink,pop,flash,fromDrop})=>
    ({k,rare,x,y,vx,vy,u,v,press,pressure,born,lean,blink,pop,flash,fromDrop}));
- writable=write('round',JSON.stringify({version:3,powers,sparkleUsed,score,clock,aim,kind,next,cool,combo,comboTimer,warning,showWin,bodies}));
+ writable=write('round',JSON.stringify({version:3,powers,sparkleUsed,rideStamped,score,clock,aim,kind,next,cool,combo,comboTimer,warning,showWin,bodies}));
  dirty=false;saveAt=clock+.75;
 }
 function restore(){
@@ -1677,6 +1740,7 @@ function restore(){
       !b.u.every(x=>between(x,-R[b.k]*.3,R[b.k]*.3))||!b.v.every(x=>between(x,-600,600)))return false;
   }
   ({clock,score,aim,kind,next,cool,combo,comboTimer,warning,showWin}=d);
+  rideStamped=d.rideStamped===true;
   sparkleUsed=d.sparkleUsed===true||d.bodies.some(b=>b.rare==='sparkle');
   for(const k of Object.keys(powers))powers[k]=d.powers[k];
   updatePowers(0);
@@ -1894,6 +1958,455 @@ for(const name of ['fullscreenerror','webkitfullscreenerror'])document.addEventL
  if(!inFullscreen())fullscreenUnavailable();
 });
 
+// Secret story illustrations. All coordinates are in a 600 × 440 postcard.
+const paintPostcard=(()=>{
+ const c=$('scene').getContext('2d'),pi=Math.PI,tau=2*pi;
+ const brown='#542925',cream='#fff3c8',gold='#ffd54d',navy='#223461',coral='#ff644a';
+ const sin=Math.sin,cos=Math.cos;
+ function shape(p,fill,stroke=brown,w=4){
+   const path=inkPath(p);
+   if(fill){c.fillStyle=fill;c.fill(path)}
+   if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke(path)}
+ }
+ function oval(x,y,w,h,color,line=null,weight=4){
+   const p=new Path2D();p.ellipse(x,y,w,h,0,0,tau);shape(p,color,line,weight);
+ }
+ function box(x,y,w,h,r,color,line=brown,weight=4){
+   const p=new Path2D();p.roundRect(x,y,w,h,r);shape(p,color,line,weight);
+ }
+ function at(x,y,r,a,paint){
+   c.save();c.translate(x,y);c.scale(r,r);c.rotate(a);paint();c.restore()
+ }
+ const starPath=new Path2D();
+ for(let i=0;i<10;i++){
+   const r=i%2?12:23;
+   starPath.lineTo(r*sin(i*pi/5),-r*cos(i*pi/5));
+ }
+ starPath.closePath();
+ function star(x,y,r,a=0){
+   at(x,y,r/23,a,()=>{
+     shape(starPath,gold,'#933f25',3);
+     shape('M-12 -4L-4 -6L0 -15',null,cream,3);
+   })
+ }
+ function heart(x,y,r,a=0){
+   at(x,y,r/16,a,()=>{shape(heartPath,'#ff6868','#a12f44',2);oval(-8,-5,3,2,'#fff8dc')})
+ }
+ function landscape(night,t){
+   const g=c.createLinearGradient(0,0,0,440);
+   g.addColorStop(0,night?'#213064':'#64ced6');
+   g.addColorStop(.65,night?'#7676b9':'#fff0b9');
+   g.addColorStop(1,night?'#ffb489':'#ffd689');
+   c.fillStyle=g;c.fillRect(0,0,600,440);
+   for(let i=0;i<31;i++){
+     const x=(i*139+17)%595,y=(i*59+11)%195;
+     if(i%4===0)glint(c,x,y,9,t*.5,i);
+     else oval(x,y,2.4+sin(t+i),2.4+sin(t+i),'#fffee8d9');
+   }
+   oval(503,73,56,56,'#fff8be30');oval(503,73,41,41,'#fff9cc');
+   if(night)oval(518,61,34,34,'#3b477d');
+   for(let i=0;i<4;i++){
+     const x=[45,173,481,586][i]+9*sin(.6*t+i),y=[91,138,175,121][i];
+     at(x,y,1,0,()=>{
+       c.globalAlpha=night?.22:.8;
+       const cloud=new Path2D('M-64 5Q-65 -9 -35 -8C-33 -40 7 -43 16 -19Q43 -25 44 -6Q75 -4 64 7Q-19 14 -64 5Z');
+       shape(cloud,'#fffdf2',null);
+     });
+   }
+   for(let i=0;i<7;i++){
+     const x=i*124-76,y=240+38*sin(5*i);
+     at(x,y,1,0,()=>{
+       shape('M-141 117Q-44 -41 0 -54Q46 -69 148 116Z',night?'#495291':'#84c6aa',null);
+       shape('M-51 -16Q-17 -51 0 -54Q18 -60 50 -26L21 -34L2 -20L-15 -34Z',night?'#a39ed3':'#fff4dc',null)
+     });
+   }
+   shape('M-5 268Q130 217 272 279T608 261V450H-5Z',night?'#364376':'#50aa8a',null);
+   for(let i=0;i<25;i++){
+     const x=i*26-7,y=297+15*cos(i*3);
+     oval(x,y,30,23,night?'#283c69':'#208877');
+     oval(x-10,y-7,3,4,night?'#6d72a4':'#a8dc7e')
+   }
+   shape('M0 328Q300 269 600 328V440H0Z',night?'#273658':'#ffcd85',null);
+   for(let i=0;i<18;i++)oval((i*179)%600,345+(i*31)%90,10,3,night?'#3e5180':'#e79759')
+ }
+ function puff(x,y,r,alpha){
+   c.save();c.globalAlpha=alpha;
+   at(x,y,r/20,0,()=>shape('M-18 5Q-28 -10 -10 -10Q0 -31 12 -10Q31 -9 18 8Q2 19 -18 5Z','#fffdea',null));
+   c.restore()
+ }
+ function guest(id,x,y,r,t,lean=0,sleep=false){
+   const k={kuya:4,little:1,daddy:0}[id],blink=sleep||t%4.1>3.98;
+   at(x,y,r/100,lean,()=>{
+     bun(c,k,0,0,100,0,.017*sin(3*t),0,blink,false,false,0,null,id==='kuya'?'kuya':'');
+     if(id==='kuya'){
+       at(-62,-65,1.35,-.28+.06*sin(3*t),()=>{
+         box(-24,2,52,9,4,'#ff7765',brown,2.5);star(0,-3,26);
+       });
+       for(const i of [-1,1]){
+         glint(c,62*i,29,11,t,i);
+         oval(49*i,34,3,3,cream);oval(69*i,36,2.2,2.2,cream);
+       }
+       glint(c,68,-46,14,t,0);glint(c,-31,71,9,t,2);
+     }else if(id==='little'){
+       // Striped conductor cap, brass star and a trailing rainbow scarf.
+       at(-5,-73,1,-.09,()=>{
+         shape('M-61 7Q-91 -30 -54 -49Q-12 -70 50 -50Q89 -32 62 8Z','#478edd',navy,5);
+         shape('M-45 -8Q-57 -40 -32 -55M39 -10Q49 -42 29 -55',null,'#99e1ff',6);
+         box(-66,-12,132,24,9,'#245598',navy);
+         shape('M-65 8Q-8 -2 62 6Q77 25 24 23Q-21 15 -65 8','#3877bd',navy,5);
+         oval(2,-19,19,18,cream,navy);star(2,-19,14);
+         oval(-54,0,5,5,gold);oval(54,0,5,5,gold);
+       });
+       shape('M46 74Q79 94 108 74L100 94L110 104Q71 113 42 89Z','#ff715b');
+       shape('M-70 72Q-4 98 66 72L60 91Q3 113 -60 91Z','#ff735d');
+       shape('M-47 83Q-3 95 48 82',null,gold,5);
+       shape('M-38 92Q1 100 40 91',null,'#42c7bd',5);
+     }else{
+       shape('M-62 -63Q-20 -145 57 -113Q95 -97 89 -63L61 -75Q48 -61 -62 -63Z','#338479');
+       box(-64,-78,127,24,11,'#8ddac2');oval(90,-62,13,13,cream,brown);
+       star(2,-96,12);
+       for(const i of [-1,1]){
+         oval(37*i,9,26,23,'#b3e6f84d',brown,4);
+         oval(37*i-11,0,4,5,'#fffef5');
+       }
+       shape('M-11 9Q0 2 11 9M-63 6L-80 -3M63 6L80 -3',null,brown,4);
+       shape('M0 64L-22 56Q-32 68 -22 80L0 72L22 80Q31 68 22 56Z','#dc6243');
+       oval(0,68,7,7,gold,brown,3);
+     }
+   })
+ }
+ function siblings(t,sleep=false){
+   const x=196+10*sin(2*t),z=403-10*sin(2*t);
+   oval(300,339,210,25,'#71353244');
+   guest('kuya',x,223,111,t,.05*sin(t)+.08,sleep);
+   guest('little',z,247,86,t+.3,-.13+.05*sin(t),sleep);
+   oval(x+96,283,23,17,'#dabeff',brown);
+   oval(z-78,284,20,16,'#ffc1bf',brown);
+   heart(311,114+8*sin(3*t),24,.12*sin(3*t));
+ }
+ function portrait(id,t,fx){
+   const kuya=id==='kuya';
+   oval(300,365,147,26,'#8b53264d');
+   if(!kuya)for(let i=0;i<4;i++){
+     const f=(i/4+t*.5)%1;
+     puff(420+f*80,252-f*185,16+22*f,1-f);
+   }
+   guest(id,300,230+sin(3*t)*5,kuya?137:126,t,.065*sin(2*t));
+   for(let i=0;i<7;i++){
+     const a=i*2.4+t*.45;
+     glint(c,300+193*cos(a),220+149*sin(a),12+4*(i%3),t,i)
+   }
+ }
+ function bedtime(t,letter){
+   guest('daddy',300,154,109,t,-.025*sin(t));
+   guest('kuya',198,283,103,t,.16,true);guest('little',395,303,86,t,-.13,true);
+   heart(102,124+6*sin(t),18,-.19);heart(456,165+6*sin(t+.8),13,.18);
+   // Tuck the quilt up to their cheeks.
+   at(0,letter?0:45*Math.max(0,1-t/2.3),1,0,()=>{
+     const quilt=inkPath('M-10 326Q120 301 290 349Q448 318 610 348V460H-10Z');
+     shape(quilt,'#337c88',brown,6);
+     c.save();c.clip(quilt);
+     for(let i=0;i<8;i++)for(let j=0;j<2;j++){
+       const x=i*86-24,y=347+j*70;
+       box(x,y,86,70,5,['#3a8591','#599e9c','#39718c'][(i+j)%3],'#efdb9e',2);
+       if((i+j)%2)star(x+43,y+35,13);else heart(x+43,y+35,10)
+     }
+     c.restore();
+     shape('M-10 326Q120 301 290 349Q448 318 610 348',null,brown,23);
+     shape('M-10 326Q120 301 290 349Q448 318 610 348',null,'#ffdc87',14);
+     oval(95,327,22,16,cream,brown);oval(497,342,22,16,cream,brown)
+   });
+   for(let i=0;i<3;i++){
+     c.save();c.font=(18+i*5)+'px Lilita';c.fillStyle=cream;
+     c.fillText('z',483+i*19,233-i*26+4*sin(t+i));c.restore()
+   }
+ }
+ // A closed line of straight runs and semicircles, sampled by distance so
+ // the cars stay coupled at the bends. Passengers sit upright on the hills.
+ const straight=250,radius=112,turn=pi*radius,length=2*(straight+turn);
+ function rail(s){
+   s=(s%length+length)%length;
+   if(s<straight)return [175+s,377,1,0];
+   s-=straight;
+   if(s<turn){const u=s/radius;return [425+radius*sin(u),265+radius*cos(u),cos(u),-sin(u)]}
+   s-=turn;
+   if(s<straight)return [425-s,153,-1,0];
+   const u=(s-straight)/radius;
+   return [175-radius*sin(u),265-radius*cos(u),-cos(u),sin(u)]
+ }
+ const track=new Path2D();
+ track.roundRect(63,153,474,224,112);
+ function railway(){
+   shape(track,'#ffc96a',brown,21);
+   shape(track,null,'#e19b51',15);
+   for(let i=0;i<60;i++){
+     const [x,y,dx,dy]=rail(length*i/60);
+     at(x,y,1,Math.atan2(dy,dx),()=>box(-4,-15,8,30,2,'#d48945',brown,2));
+   }
+   shape(track,null,navy,11);shape(track,null,'#bde9e5',5);
+   // The bamboo steamer doubles as the station.
+   box(183,229,234,89,24,'#ce763b');
+   for(const y of [237,286])box(172,y,256,26,11,'#ffb552');
+   box(183,254,234,33,6,'#ed9146');
+   for(let i=0;i<9;i++)at(197+i*25.5,271,1,.28,()=>box(-7,-13,14,26,4,'#ffb859',null));
+   oval(300,230,128,38,'#ffda86',brown);
+   oval(300,230,109,26,'#c27b45',brown,3);
+   for(let i=0;i<3;i++)bun(c,[2,3,5][i],236+i*64,219-(i===1?12:0),34,0,0,0,true);
+   shape('M178 237Q286 286 423 237L426 252Q298 298 174 252Z','#ffc85c');
+   for(let i=0;i<5;i++)star(218+41*i,285+6*sin(i*pi/4),13,0)
+ }
+ function wheel(x,t){
+   oval(x,0,13,13,navy,brown,3);oval(x,0,8,8,gold);
+   oval(x+5*sin(t),5*cos(t),3,3,coral)
+ }
+ function carriage(x,y,dir,i,t){
+   at(x,y,1,0,()=>{
+     c.scale(dir<0?-1:1,1);
+     oval(0,7,49,10,'#3d213d4d');
+     const jump=2*sin(t*12+i);
+     if(i===0){
+       for(let j=0;j<5;j++){
+         const f=(j/5+.85*t)%1;
+         puff(38-50*f,-68-52*f,6+13*f,1-f);
+       }
+       guest('little',-9,-66+jump,34,t,.065*sin(4*t));
+       box(-51,-49,66,43,8,'#398ec4');
+       box(19,-69,19,32,4,'#25618d');
+       box(14,-75,29,12,5,'#ffcc51');
+       box(1,-48,46,36,10,coral);
+       box(40,-43,10,27,5,'#ffbb36');star(-17,-29,12);
+       box(-54,-16,109,13,6,'#f7b53d');
+       oval(47,-32,7,7,cream,brown,3)
+     }else{
+       if(i===1){
+         guest('kuya',0,-58+jump,39,t,-.07);
+         for(let j=0;j<3;j++)glint(c,-47+j*47,-88-11*sin(3*t+j),8,t,j);
+       }else bun(c,i===2?2:3,0,-52+jump,33,.08*sin(t*5+i));
+       box(-44,-37,88,31,10,['',coral,'#43b194','#b371bb'][i]);
+       box(-47,-41,94,10,5,gold);
+       if(i===1)heart(0,-20,9);else star(0,-20,9);
+     }
+     wheel(-27,t*11);wheel(26,t*11);
+   });
+ }
+ function express(t){
+   railway();
+   const s=248+t*length/8;
+   for(let j=0;j<6;j++){
+     c.beginPath();
+     for(let k=0;k<26;k++){
+       const [x,y,dx,dy]=rail(s-398-7*k);
+       const h=(j-3)*4;
+       c.lineTo(x+dy*h,y-dx*h);
+     }
+     c.lineWidth=5;c.strokeStyle=rainbowTints[j];c.stroke()
+   }
+   for(let j=0;j<6;j++){
+     const [x,y]=rail(s-407-j*31);
+     glint(c,x,y-15*sin(t*5+j),10,t,j);
+   }
+   const cars=[0,1,2,3].map(i=>[...rail(s-114*i),i]);
+   c.beginPath();for(const [x,y] of cars)c.lineTo(x,y-13);
+   c.strokeStyle=brown;c.lineWidth=7;c.stroke();
+   cars.sort((a,b)=>a[1]-b[1]);
+   for(const [x,y,dx,dy,i] of cars)carriage(x,y,dx,i,t)
+ }
+ return (id,time,fx,still)=>{
+   c.setTransform(2,0,0,2,0,0);c.lineCap=c.lineJoin='round';
+   const t=still?0:time,night=id==='daddy'||id==='letter'||id==='express';
+   landscape(night,t);
+   if(id==='express'){
+     if(!still&&t<2)siblings(t);
+     else express(still?0:t-2);
+   }else if(id==='daddy'||id==='letter')bedtime(t,id==='letter'||still);
+   else portrait(id,t,fx);
+   if(fx>=0&&fx<1.35){
+     const u=still?.5:fx/1.35;
+     c.save();c.globalAlpha=still?1:Math.min(1,4*(1-u));
+     for(let i=0;i<14;i++){
+       const a=tau*i/14-.5,d=115+u*153+(i%3)*13;
+       const x=300+cos(a)*d,y=230+sin(a)*d*.76-32*u;
+       if(id==='daddy'||id==='letter')heart(x,y,12,a*.12);
+       else if(id==='little'&&i%2)puff(x,y,14,1);
+       else star(x,y,11+(i%3)*3,a+u*3)
+     }
+     c.restore()
+   }
+ };
+})();
+
+// Visitors live outside the merge ladder. They never change a bun's
+// flavor, contacts, score, draw order or the original sixteen stamps.
+const keepsake=$('keepsake'),sceneButton=$('sceneButton');
+const family={kuya:false,little:false,rides:0,daddy:false,letter:false};
+try{
+ const data=JSON.parse(read('family'));
+ if(data){
+   family.kuya=data.kuya===true;family.little=data.little===true;
+   if(family.kuya&&family.little&&Number.isInteger(data.rides))family.rides=clamp(data.rides,0,5);
+   family.daddy=family.rides===5&&data.daddy===true;
+   family.letter=family.daddy&&data.letter===true;
+ }
+}catch{}
+let rideStamped=false,trainLine=[],lastCar=-10,punch=false;
+let openedFromPlay=false,pageTime=0,lastPaint=0,effectAt=-20,holdingSince=null,holdTimer=0;
+const canStamp=()=>score>0&&started&&phase!=='over'&&!rideStamped&&family.rides<5;
+const both=()=>family.kuya&&family.little;
+const pageId=()=>keepsake.dataset.page;
+function storeFamily(){
+ if(!write('family',JSON.stringify(family)))bookOK=false;
+}
+function resetTicket(){rideStamped=false;trainLine=[];lastCar=-10}
+function whistle(){
+ for(const delay of [0,.31]){
+   for(const hz of [494,622,740])note(hz*.91,hz,delay?.51:.24,.029,delay,'triangle');
+ }
+}
+function twinkle(){
+ [880,1175,1480,1760].forEach((v,i)=>note(v,v*1.02,.34,.03,i*.08));
+}
+function meet(id){
+ family[id]=true;storeFamily();
+ $('bookButton').classList.add('fresh');
+ showStory(id);
+}
+function secretPoke(b,wasSparkle){
+ if(!family.kuya&&wasSparkle){
+   b.starTaps=(b.starTaps||0)+1;
+   if(b.starTaps===5){meet('kuya');return}
+   if(b.starTaps>=2)notifyBun('A little star is listening…','Keep tapping this Sparkle Bao!');
+ }
+ if(!family.little){
+   if(clock-lastCar>2||trainLine.includes(b)||(trainLine.length&&b.x<=trainLine.at(-1).x))trainLine=[];
+   trainLine.push(b);lastCar=clock;
+   if(trainLine.length===3)notifyBun('Chug, chug, chug…','One more friend to the right!');
+   if(trainLine.length===4){trainLine=[];meet('little')}
+ }
+}
+const stories={
+ kuya:['Kuya Bao','Kuya','A little star with a big heart. He loves making everything sparkle, especially when his little brother is watching.'],
+ little:['Little Bao','Little','Choo choo! This little conductor dreams of driving the biggest train in the world. His favorite passenger is Kuya.'],
+ express:['Dumpling Express','Express',''],
+ daddy:['Daddy Bao','Daddy','“One more ride tomorrow,” Daddy whispers. He tucks them in and waits until the last little sparkle falls asleep.'],
+ letter:['A note from Daddy','Note','']
+};
+function passengerText(){
+ const n=family.rides;
+ if(family.daddy)return 'All aboard! Tap the train for a whistle and a shower of stars.';
+ if(n===5)return 'Five stars! When the kitchen falls asleep, give the sleepy chef a little pat.';
+ if(!score||phase==='over')return 'Make a merge, then ride a full lap to earn a star. One star per round.';
+ if(rideStamped)return 'Ticket stamped! Come back after a merge in another round for your next star.';
+ return reduced.matches?'Stay aboard for ten seconds to earn a star. Tap for a whistle!':'Ride one full lap for a star. Tap the train to blow the whistle!';
+}
+function updateWords(){
+ const id=pageId();
+ $('secretTag').textContent=id==='express'?'Night line   ·   '+family.rides+' / 5 stars':
+    id==='letter'?'Special delivery':id==='daddy'?'Last stop   ·   Home':'Secret passenger';
+ let text=stories[id][2];
+ if(id==='express')text=passengerText();
+ if(id==='daddy'&&!family.letter)text+=' Hold the picture close…';
+ if(!both())text+=id==='kuya'?' Psst… try tapping four buns from left to right.':' Psst… give a Sparkle Bao five extra taps.';
+ if(!bookOK)text+=' Progress is temporary on this device.';
+ $('caption').textContent=text;
+}
+function stopHold(){
+ clearTimeout(holdTimer);holdingSince=null;
+ $('holdBar').style.transform='scaleX(0)';
+}
+function chooseStory(id){
+ stopHold();
+ keepsake.dataset.page=id;pageTime=performance.now();lastPaint=0;effectAt=-20;punch=false;
+ $('secretTitle').textContent=stories[id][0];
+ $('letter').hidden=id!=='letter';
+ $('depart').hidden=!both()||!['kuya','little'].includes(id);
+ sceneButton.setAttribute('aria-label',id==='daddy'?'Hold the family picture':id==='letter'?'Send a heart':id==='kuya'?'Make Kuya sparkle':'Blow the train whistle');
+ const pages=$('keepsakePages');pages.replaceChildren();
+ for(const [key,entry] of Object.entries(stories)){
+   if(key==='express'?!both():!family[key])continue;
+   const btn=document.createElement('button');btn.textContent=entry[1];
+   btn.setAttribute('aria-pressed',String(key===id));
+   btn.onclick=()=>{chooseStory(key);sceneButton.focus({preventScroll:true})};
+   pages.append(btn);
+ }
+ pages.hidden=pages.childElementCount===1;
+ updateWords();keepsake.scrollTop=0;
+ if(id==='little'||id==='express')whistle();
+ else if(id==='kuya')twinkle();
+ else [523,392,330,262].forEach((v,i)=>note(v,v,.8,.035,i*.22));
+ paintPostcard(id,0,99,reduced.matches);
+}
+function showStory(id){
+ if(keepsake.open)return;
+ openedFromPlay=phase==='play';
+ if(openedFromPlay){
+   held.clear();stroke=dragging=null;pressTime=squeeze=0;
+   phase='story';save();silenceMusic();
+ }
+ unlock();chooseStory(id);keepsake.showModal();
+}
+function hideStory(){
+ stopHold();keepsake.close();
+ if(openedFromPlay){
+   if(document.hidden)openPanel('pause');
+   else{phase='play';last=performance.now();carry=0;mix()}
+ }
+}
+$('ticket').onclick=()=>showStory(both()?'express':family.kuya?'kuya':'little');
+$('depart').onclick=()=>{chooseStory('express');sceneButton.focus({preventScroll:true})};
+$('leaveStory').onclick=hideStory;
+keepsake.oncancel=e=>{e.preventDefault();hideStory()};
+sceneButton.onclick=()=>{
+ const t=(performance.now()-pageTime)/1000;
+ if(t-effectAt<.45)return;
+ effectAt=t;
+ if(['express','little'].includes(pageId()))whistle();
+ else twinkle();
+};
+function beginHold(){
+ if(pageId()!=='daddy'||holdingSince!==null)return;
+ holdingSince=performance.now();
+ holdTimer=setTimeout(()=>{
+   if(!keepsake.open||pageId()!=='daddy'||document.hidden)return;
+   family.letter=true;storeFamily();chooseStory('letter');
+ },3000);
+}
+sceneButton.onpointerdown=e=>{
+ if(e.isPrimary&&e.button===0&&pageId()==='daddy'){
+   sceneButton.setPointerCapture(e.pointerId);beginHold();
+ }
+};
+sceneButton.oncontextmenu=e=>e.preventDefault();
+for(const name of ['pointerup','pointercancel','lostpointercapture','blur'])sceneButton.addEventListener(name,stopHold);
+sceneButton.onkeydown=e=>{if(['Space','Enter'].includes(e.code)&&!e.repeat)beginHold()};
+sceneButton.onkeyup=stopHold;
+window.addEventListener('blur',stopHold);
+let hiddenAt=0,stillFrame='';
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){stopHold();hiddenAt=performance.now()}
+ else if(keepsake.open&&hiddenAt){pageTime+=performance.now()-hiddenAt;hiddenAt=0}
+});
+function animatePostcard(now){
+ if(document.hidden||now-lastPaint<32)return;
+ const t=Math.max(0,(now-pageTime)/1000);
+ if(holdingSince!==null)$('holdBar').style.transform='scaleX('+clamp((now-holdingSince)/3000,0,1)+')';
+ if(pageId()==='express'&&!punch&&t>=10){
+   punch=true;
+   if(canStamp()){
+     rideStamped=true;family.rides++;save();storeFamily();updateWords();twinkle();
+   }
+ }
+ lastPaint=now;
+ if(pageId()==='express'&&canStamp()){
+   const text='Night line   ·   '+family.rides+' / 5 stars   ·   '+Math.ceil(10-t)+'s';
+   if($('secretTag').textContent!==text)$('secretTag').textContent=text;
+ }
+ // In reduced motion, only repaint for an interaction or a new picture.
+ const state=reduced.matches?pageId()+(t-effectAt<1.35?'!':''):'';
+ if(state&&stillFrame===state)return;
+ stillFrame=state;
+ paintPostcard(pageId(),t,t-effectAt,reduced.matches);
+}
+
 const directions=new Map([['ArrowLeft',-1],['KeyA',-1],['ArrowRight',1],['KeyD',1]]);
 function steer(dir,seconds){
  // Always start a reversal at the visible center, even if the pointer
@@ -1902,7 +2415,7 @@ function steer(dir,seconds){
  aim=clamp(clamp(aim,r,W-r)+dir*390*seconds,r,W-r);
 }
 document.addEventListener('keydown',e=>{
- if(sharing)return;
+ if(sharing||keepsake.open)return;
  if(book.open){if(e.code==='KeyC'&&!e.repeat)hideBook();return}
  if(e.code==='KeyC'&&!e.repeat){showBook();return}
  if(phase!=='play'){if(e.code==='KeyP'&&!e.repeat&&phase==='pause')resume();return}
@@ -1939,7 +2452,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&phase==='p
 if(restore()){draw();openPanel('restore')}else start();
 last=performance.now();
 function frame(now){
- if(book.open)animateBook(now);
+ if(keepsake.open)animatePostcard(now);
+ else if(book.open)animateBook(now);
  const dt=Math.max(0,Math.min((now-last)/1000,.08));last=now;
  if(phase==='play'){
    // Set iteration preserves press order. The latest held direction wins.
