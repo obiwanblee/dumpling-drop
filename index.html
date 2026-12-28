@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Dumpling Drop! · 0.5.2</title>
-<meta name="dd-build" content="0.5.2 d79687731b9f0b51">
+<title>Dumpling Drop! · 0.5.3</title>
+<meta name="dd-build" content="0.5.3 01123e161fca6bad">
 <meta name="theme-color" content="#f25443">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Dumpling Drop">
@@ -420,6 +420,24 @@ dialog.utility{width:min(412px,94vw);padding:20px 21px 24px;scrollbar-width:thin
 #roundMenu.confirm~#gameUpdate{display:none}
 #gameUpdate #checkUpdate:disabled{opacity:.7}
 
+#updateBar:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:5px;padding:4px 6px 4px 12px;border:3px solid var(--ink);background:#fff4c7;box-shadow:0 3px var(--ink);border-radius:25px}
+#game>#updateBar{position:absolute;z-index:8;top:calc(env(safe-area-inset-top,0px) + 5px);left:50%;translate:-50% 0;max-width:96vw;width:348px}
+#updateBar #releaseText{font:18px/1.05 Lilita;text-align:left;flex:1;color:#8e3826}
+#updateBar button{font:17px/1 Lilita;border:0;padding:10px 11px 11px;margin:0;width:auto;white-space:nowrap;background:#206c58;box-shadow:inset 0 -3px #114937;color:white}
+#updateBar #laterRelease{background:transparent;color:var(--ink);box-shadow:none;padding-inline:6px}
+#updateBar button:focus-visible{outline-offset:1px;outline-width:3px}
+#modal>#updateBar{margin:0 auto 12px}
+#modal:has(#roundMenu.confirm) #updateBar,#modal:has(#updateBar:not([hidden])) #gameUpdate{display:none}
+@media(max-width:365px),(max-height:708px){
+ #game>#updateBar{top:env(safe-area-inset-top,0px)}
+ #updateBar:not([hidden]){padding:2px 4px 2px 8px;gap:2px}
+ #updateBar #releaseText,#updateBar button{font-size:15px}
+ #updateBar button{padding:8px}
+}
+@media(orientation:landscape) and (max-height:520px){
+ #game>#updateBar{width:288px}
+}
+
 #book #playTogether{margin:12px 0 2px;background:#217262;color:#fffbe4;border:3px solid var(--ink);box-shadow:inset 0 -5px #155549,0 3px var(--ink);font:clamp(19px,5.3vw,24px) Lilita;display:flex;align-items:center;justify-content:center;padding:4px 12px 6px;gap:10px;text-shadow:0 2px #155549}
 #trio{width:22%;max-width:79px}
 #playTogether span{font:32px/1 Lilita;color:#ffe188;margin-left:4px}
@@ -689,6 +707,10 @@ dialog.utility{width:min(412px,94vw);padding:20px 21px 24px;scrollbar-width:thin
 <div id="applause" role="status" hidden></div><div id="record" role="status" hidden>★ New best!</div>
 <div id="hint"><button id="learn" hidden>Learn with Chef Cat</button><svg viewBox="0 0 28 34" width="23" height="28" stroke="currentColor" fill="none" stroke-width="3"><rect x="4" y="2" width="20" height="30" rx="10"/><path d="M14 8V14" stroke-linecap="round"/></svg><span id="controls"></span></div>
 </div>
+<aside id="updateBar" hidden aria-label="Game update">
+<span id="releaseText" role="status"></span>
+<button id="applyRelease">Update now</button><button id="laterRelease">Later</button>
+</aside>
 </main>
 <dialog id="modal" class="card" aria-labelledby="heading">
 <h1 id="heading">Paused</h1>
@@ -704,7 +726,7 @@ dialog.utility{width:min(412px,94vw);padding:20px 21px 24px;scrollbar-width:thin
 <button id="shareRound"><svg aria-hidden="true" viewBox="0 0 40 40"><use href="#shareIcon"/></svg>Share game</button>
 <button id="restart">Restart</button></div>
 <button id="install" hidden>Install game</button>
-<footer id="gameUpdate"><span>v0.5.2</span><button id="checkUpdate" hidden>Check for updates</button>
+<footer id="gameUpdate"><span>v0.5.3</span><button id="checkUpdate" hidden>Check for updates</button>
 <div id="updateStatus" role="status"></div></footer></dialog>
 <dialog class="card utility" id="settings" aria-labelledby="settingsTitle">
 <h1 id="settingsTitle">Settings</h1>
@@ -3672,26 +3694,45 @@ const discoveries=(()=>{
 (()=>{
  const button=document.getElementById('checkUpdate');
  const status=document.getElementById('updateStatus');
- const recovery=!document.getElementById('modal');
- const build='d79687731b9f0b51',version='0.5.2';
- const sw=navigator.serviceWorker;
- const supported=!!sw&&window.isSecureContext;
- let ready=null,busy=false;
+ const bar=document.getElementById('updateBar');
+ const recovery=!bar;
+ const build='01123e161fca6bad',version='0.5.3';
+ if(!recovery&&location.protocol==='file:')return;
+ let sw;
+ try{if(window.isSecureContext)sw=navigator.serviceWorker}catch{}
+ let ready=null,busy=false,later=null,lastCheck=0;
  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ // Compare numeric components so that e.g. 0.5.10 follows 0.5.9.
+ function compare(a,b){
+   const x=a.split('.').map(Number),y=b.split('.').map(Number);
+   return x[0]-y[0]||x[1]-y[1]||x[2]-y[2];
+ }
  function current(){
    if(!sw?.controller)return Promise.resolve(null);
    return new Promise(resolve=>{
      const {port1,port2}=new MessageChannel();
      const finish=data=>{clearTimeout(timer);port1.close();resolve(data)};
-     const timer=setTimeout(()=>finish(null),500);
+     const timer=setTimeout(()=>finish(null),650);
      port1.onmessage=e=>finish(e.data);
      try{sw.controller.postMessage('dd-version',[port2])}catch{finish(null)}
    });
  }
- function offer(data){
+ function positionBar(){
+   if(bar.hidden)return;
+   if(modal.open)modal.insertBefore(bar,document.getElementById('details'));
+   else document.getElementById('game').append(bar);
+ }
+ function offer(data,automatic){
+   if(!recovery&&(data.build===build||compare(data.version,version)<0))return;
+   if(ready&&compare(data.version,ready.version)<0)return;
    ready=data;
    button.textContent=(recovery?'Play v':'Update to v')+data.version;
    status.textContent=recovery?'Ready! Close any other game tabs first. Your saved game and Bao Book stay in this browser.':'Ready to play. Your saved progress stays here.';
+   if(automatic&&!recovery&&later!==data.build&&compare(data.version,version)>0){
+     bar.hidden=false;
+     positionBar();
+     document.getElementById('releaseText').textContent='v'+data.version+' is ready!';
+   }
  }
  async function latest(){
    const response=await fetch('./update.html?check='+Date.now(),{cache:'no-store'});
@@ -3702,62 +3743,82 @@ const discoveries=(()=>{
  }
  async function prepare(){
    const target=recovery?{version,build}:await latest();
-   if(!supported)return target;
+   if(compare(target.version,version)<0)throw Error('Stale release listing');
+   if(!sw)return target;
    const active=await current();
-   if(active?.build===target.build)return target;
-   // A dedicated script URL lets the first upgrade bypass an old response
-   // even if a tab from v0.4 is still controlled by that release.
+   if(active?.build===target.build||active&&compare(active.version,target.version)>0)return active;
+   // Use a release-specific URL to bypass a cached worker on older installs.
    const reg=await sw.register('./worker.js?release='+target.build,{scope:'./',updateViaCache:'none'});
    if(!reg.installing&&!reg.waiting)await reg.update();
    for(let i=0;i<75;i++){
-     if((await current())?.build===target.build)return target;
+     const next=await current();
+     if(next?.build===target.build||next&&compare(next.version,target.version)>0)return next;
      await wait(100);
    }
    throw Error('Installation incomplete');
  }
- async function check(){
-   if(busy)return;
-   busy=true;button.disabled=true;button.textContent='Checking…';
+ async function check(automatic=false){
+   if(busy||ready)return;
+   busy=true;lastCheck=Date.now();
+   button.disabled=true;button.textContent='Checking…';
    status.textContent=recovery?'Getting the latest game…':'';
    try{
      const data=await Promise.race([prepare(),wait(15000).then(()=>{throw Error('Timeout')})]);
      if(!recovery&&data.build===build){
-       status.textContent='You’re up to date!';
+       status.textContent=automatic?'':'You’re up to date!';
        button.textContent='Check for updates';
-     }else offer(data);
+     }else offer(data,automatic);
    }catch{
-     button.textContent='Try again';
-     status.textContent=navigator.onLine?'Couldn’t finish the update. Try again in a moment.':'You’re offline. Reconnect to check for updates.';
+     // A problem fetching the release listing should not prevent a fresh
+     // installation from keeping the game itself available offline.
+     if(automatic&&sw&&!sw.controller&&navigator.onLine!==false){
+       sw.register('./worker.js',{scope:'./',updateViaCache:'none'}).catch(()=>{});
+     }
+     button.textContent=automatic?'Check for updates':'Try again';
+     if(!automatic)status.textContent=navigator.onLine?'Couldn’t finish the update. Try again in a moment.':'You’re offline. Reconnect to check for updates.';
    }finally{busy=false;button.disabled=false}
  }
- button.onclick=()=>{
-   if(!ready){check();return}
+ function dismiss(){
+   later=ready?.build;
+   bar.hidden=true;
+ }
+ function apply(){
+   if(!ready)return;
    if(!recovery){
+     if(phase==='play')openPanel('pause');
      if(!modal.open||phase==='confirm')return;
-     if((started&&!writable)||!bookOK){status.textContent='Saving is unavailable. Keep playing here until you can save.';return}
+     if((started&&!writable)||!bookOK){
+       dismiss();status.textContent='Saving is unavailable. Keep playing here until you can save.';return;
+     }
    }
    button.disabled=true;
-   if(!supported)location.replace('./?release='+ready.build);
+   if(!sw)location.replace('./?release='+ready.build);
    else if(recovery)location.replace('./');
    else location.reload();
- };
+ }
+ button.onclick=()=>ready?apply():check();
  if(recovery){check();return}
- if(location.protocol==='file:'){button.hidden=true;return}
  button.hidden=false;
- if(!supported)return;
+ document.getElementById('applyRelease').onclick=apply;
+ document.getElementById('laterRelease').onclick=dismiss;
+ new MutationObserver(positionBar).observe(modal,{attributes:true,attributeFilter:['open']});
  async function notice(){
    const data=await current();
-   if(!busy&&data&&data.build!==build)offer(data);
+   if(!busy&&data&&compare(data.version,version)>0)offer(data,true);
  }
- sw.addEventListener('controllerchange',notice);
- window.addEventListener('load',async()=>{
-   try{
-     const registration=await sw.getRegistration('./');
-     if(registration?.scope===new URL('./',location.href).href){
-       await notice();
-       if(!registration.installing)await registration.update();
-     }else await sw.register('./worker.js',{scope:'./',updateViaCache:'none'});
-   }catch{} // Offline play and manual retry remain available.
+ sw?.addEventListener('controllerchange',notice);
+ async function onOpen(){
+   if(busy||ready)return;
+   // A newer copy may have finished installing in another tab, even offline.
+   await notice();
+   if(!ready&&navigator.onLine!==false)await check(true);
+   await notice();
+ }
+ window.addEventListener('load',onOpen);
+ window.addEventListener('online',onOpen);
+ window.addEventListener('pageshow',e=>{if(e.persisted)onOpen()});
+ document.addEventListener('visibilitychange',()=>{
+   if(!document.hidden&&Date.now()-lastCheck>60000)onOpen();
  });
 })();
 

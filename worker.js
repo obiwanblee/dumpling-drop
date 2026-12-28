@@ -1,5 +1,5 @@
 const group='dumpling-'+self.registration.scope+'-';
-const build='d79687731b9f0b51',version='0.5.2',name=group+build;
+const build='01123e161fca6bad',version='0.5.3',name=group+build;
 const files=['manifest.webmanifest','icon-192.png','icon-512.png','maskable.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  // Both entry points must deliver the exact same release. Do not promote
