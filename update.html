@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="dd-build" content="0.5.3 01123e161fca6bad">
+<meta name="dd-build" content="0.5.4 69f7714f24c5b813">
 <title>Update Dumpling Drop!</title>
 <link rel="icon" href="./icon-192.png">
 <style>
@@ -16,7 +16,7 @@ button:disabled{opacity:.72}p{margin:10px 0 19px}small{font-size:14px}img{border
 <body><main>
 <img width="86" height="86" alt="" src="./icon-192.png">
 <h1>Dumpling Drop!</h1>
-<small>Game update · v0.5.3</small>
+<small>Game update · v0.5.4</small>
 <p id="updateStatus" role="status">Checking the latest game…</p>
 <button id="checkUpdate" disabled>Checking…</button>
 <noscript>Turn on JavaScript to play Dumpling Drop.</noscript>
@@ -26,7 +26,7 @@ button:disabled{opacity:.72}p{margin:10px 0 19px}small{font-size:14px}img{border
  const status=document.getElementById('updateStatus');
  const bar=document.getElementById('updateBar');
  const recovery=!bar;
- const build='01123e161fca6bad',version='0.5.3';
+ const build='69f7714f24c5b813',version='0.5.4';
  if(!recovery&&location.protocol==='file:')return;
  let sw;
  try{if(window.isSecureContext)sw=navigator.serviceWorker}catch{}
