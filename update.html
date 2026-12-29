@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="dd-build" content="0.5.4 69f7714f24c5b813">
+<meta name="dd-build" content="0.6.0 87c21bb07f3044c9">
 <title>Update Dumpling Drop!</title>
 <link rel="icon" href="./icon-192.png">
 <style>
@@ -16,7 +16,7 @@ button:disabled{opacity:.72}p{margin:10px 0 19px}small{font-size:14px}img{border
 <body><main>
 <img width="86" height="86" alt="" src="./icon-192.png">
 <h1>Dumpling Drop!</h1>
-<small>Game update · v0.5.4</small>
+<small>Game update · v0.6.0</small>
 <p id="updateStatus" role="status">Checking the latest game…</p>
 <button id="checkUpdate" disabled>Checking…</button>
 <noscript>Turn on JavaScript to play Dumpling Drop.</noscript>
@@ -26,7 +26,7 @@ button:disabled{opacity:.72}p{margin:10px 0 19px}small{font-size:14px}img{border
  const status=document.getElementById('updateStatus');
  const bar=document.getElementById('updateBar');
  const recovery=!bar;
- const build='69f7714f24c5b813',version='0.5.4';
+ const build='87c21bb07f3044c9',version='0.6.0';
  if(!recovery&&location.protocol==='file:')return;
  let sw;
  try{if(window.isSecureContext)sw=navigator.serviceWorker}catch{}
@@ -80,9 +80,16 @@ button:disabled{opacity:.72}p{margin:10px 0 19px}small{font-size:14px}img{border
    // Use a release-specific URL to bypass a cached worker on older installs.
    const reg=await sw.register('./worker.js?release='+target.build,{scope:'./',updateViaCache:'none'});
    if(!reg.installing&&!reg.waiting)await reg.update();
-   for(let i=0;i<75;i++){
-     const next=await current();
-     if(next?.build===target.build||next&&compare(next.version,target.version)>0)return next;
+   // Ask only once the worker has changed. Steady questions keep the old worker
+   // busy, and the browser waits for it to go idle before switching over.
+   let asked=active?sw.controller:null;
+   for(const end=Date.now()+8000;Date.now()<end;){
+     const worker=sw.controller;
+     if(worker!==asked){
+       const next=await current();
+       if(next?.build===target.build||next&&compare(next.version,target.version)>0)return next;
+       if(next)asked=worker;
+     }
      await wait(100);
    }
    throw Error('Installation incomplete');
@@ -116,7 +123,7 @@ button:disabled{opacity:.72}p{margin:10px 0 19px}small{font-size:14px}img{border
    if(!ready)return;
    if(!recovery){
      if(phase==='play')openPanel('pause');
-     if(!modal.open||phase==='confirm')return;
+     if(!modal.open&&phase!=='title'||phase==='confirm')return;
      if((started&&!writable)||!bookOK){
        dismiss();status.textContent='Saving is unavailable. Keep playing here until you can save.';return;
      }
