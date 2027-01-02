@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Dumpling Drop! · 0.6.1</title>
-<meta name="dd-build" content="0.6.1 964b85af8c807384">
+<title>Dumpling Drop! · 0.6.2</title>
+<meta name="dd-build" content="0.6.2 0b13c241395cb10a">
 <meta name="theme-color" content="#f25443">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Dumpling Drop">
@@ -684,6 +684,44 @@ dialog.utility{width:min(412px,94vw);padding:20px 21px 24px;scrollbar-width:thin
  .usingPad dialog.card:not(#_){bottom:32px;max-height:calc(100dvh - 38px)}
 }
 
+/* The four tabs stay on a single row on narrow phones. */
+#book #bookTabs{display:grid;grid-template-columns:1.45fr .94fr 1.05fr 1fr}
+#book #bookTabs button{padding:10px 0;font-size:clamp(13px,3.8vw,17px);min-width:0}
+#titleBook.hasNews:after{content:'!';position:absolute;right:-6px;top:-8px;width:24px;height:24px;background:#ffdf54;line-height:24px;font:22px Lilita;border:3px solid var(--ink);border-radius:50%;color:var(--ink)}
+#titleBook{position:relative}
+#prizes .prizeHelp{font:600 15px/1.2 Fredoka;margin:0 auto 12px;max-width:340px}
+#prizes h2{margin:3px 0 10px;color:#236854;font:25px Lilita}
+.prizeGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.prizeCard{background:#ffedc9;border:2px solid #edc991;border-radius:18px;padding:7px 2px 10px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:4px}
+.prizeCard.earned{background:#dbf6db;border-color:#90c998}
+.prizeCard.hat.earned{background:#ffe1e4;border-color:#f0aaa1}
+.prizeCard.sky.earned{background:#e3eaff;border-color:#abaedf}
+.prizeCard.hasNews{border-color:#e49332}
+.prizeCard.hasNews:after{content:'NEW';background:#bd4029;color:white;font:13px Lilita;position:absolute;right:-3px;top:-6px;border-radius:9px;padding:2px 6px}
+.prizeCard canvas,.prizeCard svg{width:75px;height:75px;display:block}
+.prizeCard:not(.earned) :is(canvas,svg){filter:grayscale(.55) opacity(.66)}
+.prizeCard h3{font:clamp(16px,4.2vw,20px)/1.1 Lilita;margin:0}
+.prizeCard small{font-size:clamp(12px,3vw,14px);line-height:1.2}
+.prizeCard progress{width:85%;height:10px;accent-color:#238567}
+#book .prizeCard button{width:88%;padding:9px 1px;border-radius:17px;background:#216952;color:white;font-size:16px}
+#book .prizeCard button[aria-pressed=true]{background:#864029}
+@media(max-width:410px){.prizeGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.prizeCard small{font-size:14px}}
+@media(max-width:375px){
+ #book header{gap:6px}
+ #book #bookTitle{font-size:26px;white-space:nowrap}
+ #book #progress{font-size:14px;padding:4px 7px;white-space:nowrap}
+ #book #closeBook{flex:none;width:34px;height:34px;font-size:25px}
+ #book #bookTabs button{font-size:clamp(12px,3.8vw,14px)}
+}
+#chefPrizes use,#prizeSky>*{display:none}
+#cat[data-hat=bloom] use[href="#wear-bloom"],#cat[data-hat=sailor] use[href="#wear-sailor"],#cat[data-hat=royal] use[href="#wear-royal"]{display:inline}
+#cat[data-hat]:not([data-hat=""]) :is(#toque,#hatLines){display:none}
+#game[data-sky=peach]{--dawn:#ff9390;--glow:#ffdc92}
+#game[data-sky=night]{--dawn:#292057;--glow:#9785e1}
+#game[data-sky=aurora]{--dawn:#12578b;--glow:#70e2c0}
+#sky stop:first-child{stop-color:var(--dawn,#70cdd5)}
+#sky stop:nth-child(2){stop-color:var(--glow,#b4e5d9)}
+[data-sky=night] #prizeSky path:not(:first-child),[data-sky=aurora] #prizeSky path:not(:last-of-type),[data-sky=peach] #prizeSky circle{display:inline}
 </style></head>
 <body>
 <main id="game" aria-label="Dumpling Drop!">
@@ -721,6 +759,18 @@ dialog.utility{width:min(412px,94vw);padding:20px 21px 24px;scrollbar-width:thin
   </pattern>
 </defs>
 <path fill="#70cdd5" d="M0 0V-1000H1600V0Z"/><path fill="url(#sky)" d="M0 0H1600V800H0Z"/>
+<defs>
+ <pattern id="starDusk" width="185" height="160" patternUnits="userSpaceOnUse">
+  <path d="M42 11Q45 25 55 28Q43 30 42 45Q39 31 29 28Q40 25 42 11" fill="#fff5a9"/>
+  <g fill="#fffcee"><circle cx="83" cy="124" r="3"/><circle cx="118" cy="36" r="2"/><circle cx="154" cy="87" r="4"/><circle cx="24" cy="92" r="2"/></g>
+ </pattern>
+</defs>
+<g id="prizeSky">
+ <path fill="#86ffee" opacity=".46" d="M0 32Q160 294 302 136T538 145T822 88T1160 141T1600 28V130Q1402 316 1202 224T803 191T532 239T252 244T0 110Z"/>
+ <path fill="url(#starDusk)" d="M0 0H1600V449H0Z"/>
+ <path fill="#fff2a0" d="M605 116A52 52 0 1 0 651 196Q563 189 605 116Z"/>
+ <circle cx="990" cy="154" r="56" fill="#ffe5a4" stroke="#fff4c7" stroke-width="9"/>
+</g>
 <g opacity=".87">
   <use href="#cloud" transform="translate(-100 168) scale(1.24)"/>
   <use href="#cloud" transform="translate(420 229) scale(.76)"/>
@@ -789,6 +839,29 @@ dialog.utility{width:min(412px,94vw);padding:20px 21px 24px;scrollbar-width:thin
 <path id="toque" fill="#fffdf1" d="M122 57L116 42C87 27 110 -2 132 14Q145 -5 167 11Q191 -3 205 16Q243 11 221 43L216 58Q166 48 122 57Z"/>
 <path id="hatLines" d="M139 42L136 32M167 39V28M194 43L199 31" stroke="#edc296" stroke-width="5"/>
 <g fill="#ff9684" stroke="none"><ellipse cx="104" cy="143" rx="19" ry="10"/><ellipse cx="232" cy="143" rx="19" ry="10"/></g>
+<defs>
+<g id="wear-bloom" stroke="#632c28" stroke-width="5" stroke-linejoin="round">
+ <path d="M106 52Q84 20 112 8Q128 0 138 10Q175 -13 191 9Q235 4 222 50L216 60Q160 50 114 61Z" fill="#ea6e98"/>
+ <path d="M110 48Q163 34 222 47L217 62Q158 53 113 62Z" fill="#ffadbb"/>
+ <path d="M182 32Q198 -12 221 5Q217 30 182 32M179 32Q132 29 140 4Q174 4 179 32" fill="#75c77c"/>
+ <path d="M164 19C154 -8 191 -12 191 12C218 3 221 39 197 37C211 64 176 66 173 46C153 65 133 39 155 31C136 19 152 4 164 19" fill="#fff8e0"/>
+ <circle cx="177" cy="30" r="12" fill="#ffcb36"/>
+</g>
+<g id="wear-sailor" stroke="#472c37" stroke-width="5" stroke-linejoin="round">
+ <path d="M110 45C63 -3 152 -1 171 -10Q196 3 214 4Q258 10 225 47" fill="#327dc9"/>
+ <path d="M132 20Q163 7 200 15" fill="none" stroke="#83c7ff" stroke-linecap="round"/>
+ <path d="M108 35Q167 22 226 35V56H108Z" fill="#fff5db"/>
+ <path d="M119 51Q168 35 216 51Q231 67 168 68Q100 68 119 51Z" fill="#27508e"/>
+ <circle cx="168" cy="31" r="19" fill="#ffda50"/><path d="M168 19V42M157 32Q168 53 179 32M160 27H176" stroke="#8b4828" fill="none" stroke-width="4"/>
+</g>
+<g id="wear-royal" stroke="#71321e" stroke-width="5" stroke-linejoin="round">
+ <path d="M114 60L99 -3L139 22L166 -16L196 22L234 -4L219 60Q169 46 114 60" fill="#ffbb35"/>
+ <path d="M114 35Q164 25 220 35V58Q164 47 114 58Z" fill="#ffdf65"/>
+ <path d="M166 14L183 36L166 54L149 36Z" fill="#f55c65"/>
+ <circle cx="166" cy="-15" r="9" fill="#ffea77"/><circle cx="99" cy="-3" r="8" fill="#ffea77"/><circle cx="234" cy="-4" r="8" fill="#ffea77"/>
+ <circle cx="130" cy="45" r="7" fill="#4bd9bc"/><circle cx="203" cy="45" r="7" fill="#4bd9bc"/>
+</g></defs>
+<g id="chefPrizes"><use href="#wear-bloom"/><use href="#wear-sailor"/><use href="#wear-royal"/></g>
 <g id="smile"><path d="M106 125Q117 105 132 124M203 124Q217 105 230 125" fill="none" stroke-width="7"/>
 <path d="M154 138Q167 144 185 138Q171 176 154 138Z" fill="#fa7367" stroke-width="4"/>
 <path d="M147 133Q157 145 169 131Q181 145 191 133" fill="#fff6de"/>
@@ -911,7 +984,7 @@ dialog.utility{width:min(412px,94vw);padding:20px 21px 24px;scrollbar-width:thin
 <button id="shareRound"><svg aria-hidden="true" viewBox="0 0 40 40"><use href="#shareIcon"/></svg>Share game</button>
 <button id="restart">Restart</button></div>
 <button id="install" hidden>Install game</button>
-<footer id="gameUpdate"><span>v0.6.1</span><button id="checkUpdate" hidden>Check for updates</button>
+<footer id="gameUpdate"><span>v0.6.2</span><button id="checkUpdate" hidden>Check for updates</button>
 <div id="updateStatus" role="status"></div></footer></dialog>
 <dialog class="card utility" id="settings" aria-labelledby="settingsTitle">
 <h1 id="settingsTitle">Settings</h1>
@@ -950,14 +1023,14 @@ dialog.utility{width:min(412px,94vw);padding:20px 21px 24px;scrollbar-width:thin
  <span id="secretTicket">★　Secret ticket　★</span>
  <span id="trainTicket" hidden><svg aria-hidden="true" viewBox="0 0 58 48"><use href="#expressIcon"/></svg><span>Train Stars <span id="ticketStars" class="trainStars" aria-hidden="true"></span><small id="ticketTip"></small></span><b aria-hidden="true">›</b></span>
 </button>
-<div id="bookTabs"><button>Dumplings</button><button>Rares</button><button>Badges</button></div>
+<div id="bookTabs"><button>Dumplings</button><button>Rares</button><button>Badges</button><button id="prizeTab">Prizes</button></div>
 <div id="entry" aria-live="polite"><canvas id="portrait" width="280" height="280"></canvas><div><small id="type"></small><h2 id="entryName"></h2><p id="story"></p></div></div>
 <div id="example" hidden>
  <div id="pairChoice"><button id="normalExample">+ Regular</button><button id="rareExample">+ Rare</button></div>
  <canvas width="800" height="142" id="formula" aria-label="Merge example"></canvas>
  <div id="formulaText"></div>
 </div>
-<div id="stamps"></div><div id="rewards"></div>
+<div id="stamps"></div><div id="rewards"></div><section id="prizes" hidden aria-label="Prize collection"></section>
 <p id="bookTip"></p>
 </dialog>
 <dialog id="playground" class="card" aria-labelledby="playTitle">
@@ -1141,7 +1214,56 @@ function rareCostume(c,id,time,path,oval,k){
  const gold='#ffdc59';
  c.save();
  c.translate(0,Math.sin(time*3.6)*2);
- if(id==='galaxy'){
+ if(id==='bunny'){
+  for(const i of [-1,1]){
+   c.save();c.scale(i,1);c.rotate(.04*Math.sin(time*4+i));
+   path('M24 -80C12 -171 99 -168 63 -61Z','#fff4e8',ink,6);
+   oval(48,-104,10,27,'#ff9baa',.2);c.restore();
+  }
+  path('M-9 9Q0 4 9 9L0 18Z','#ff6c80',ink,3);
+  path('M-65 -56Q-85 -85 -52 -70Q-25 -97 -30 -63Q-10 -33 -47 -44Q-74 -21 -65 -56','#ff77a0',ink,4);oval(-48,-58,10,10,gold);
+ }else if(id==='frog'){
+  for(const i of [-1,1]){
+   oval(i*49,-77,35,34,ink);oval(i*49,-76,29,30,'#96dc6f');
+   oval(i*49,-79,21,22,'#fffae9');oval(i*48,-77,12,15,ink);oval(i*48-4,-82,5,5,'white');
+  }
+  path('M-91 -45Q0 -106 91 -45Q91 -25 70 -34Q0 -59 -70 -34Q-91 -25 -91 -45','#82ce68',ink,5);
+  for(const i of [-1,1])oval(i*10,-57,4,4,'#3e733a');
+ }else if(id==='bee'){
+  for(const i of [-1,1]){
+   c.save();c.scale(i,1);
+   path('M61 -52C86 -127 151 -60 85 -36C136 -29 103 -1 88 -8Z','#d9faff',ink,5);
+   path('M17 -76Q16 -103 39 -117',null,ink,6);oval(40,-118,14,14,ink);oval(38,-122,6,5,gold);
+   c.restore();
+  }
+  path('M-59 -64Q0 -97 59 -64M-37 -47Q0 -64 37 -47M-60 61Q0 82 60 61',null,'#703927',12);
+ }else if(id==='panda'){
+  for(const i of [-1,1]){
+   oval(64*i,-67,31,30,ink);oval(64*i,-68,17,16,'#b8756b');
+   oval(37*i,9,29,32,'#543332',i*.5);oval(37*i,10,19,22,'#fff9eb',i*.5);
+  }
+  path('M-9 10Q0 4 9 10Q0 23 -9 10',ink);
+  path('M21 -59Q27 -104 72 -104Q61 -61 21 -59M21 -59Q34 -83 4 -102Q-17 -71 21 -59','#93dc68',ink,5);
+ }else if(id==='fox'){
+  for(const i of [-1,1]){
+   c.save();c.scale(i,1);
+   path('M16 -76L75 -124Q93 -87 82 -40Z','#f58237',ink,6);
+   path('M40 -74L68 -96L71 -56Z','#fff4c8');
+   path('M7 10Q29 24 87 -8Q83 58 35 62Q0 71 -5 47Z','#fff6d8');
+   path('M59 21L73 15M64 31L78 26',null,'#ff9672',6);
+   c.restore();
+  }
+  path('M-10 10Q0 4 10 10L0 21Z',ink);
+ }else if(id==='axolotl'){
+  for(const i of [-1,1]){
+   c.save();c.scale(i,1);c.rotate(.045*Math.sin(time*5));
+   path('M78 -45C79 -119 147 -84 104 -49C152 -84 158 -20 108 -21C152 -17 128 27 88 0Z','#fa789f',ink,6);
+   path('M93 -43L101 -69M99 -33L129 -44M100 -17L119 -9',null,'#ffcbde',6);c.restore();
+  }
+  for(const [x,y,r] of [[-60,-51,18],[-27,-92,12],[37,-67,12]]){
+   oval(x,y,r+3,r+3,'#6271be');oval(x,y,r,r,'#aff7ff');oval(x-3,y-4,r*.4,r*.4,'white');
+  }
+ }else if(id==='galaxy'){
   path('M-58 -53Q-14 -67 -9 -115Q-5 -136 13 -119Q47 -94 48 -63Q36 -34 -58 -53','#544395',ink,6);
   path('M-72 -57C-57 -34 62 -39 65 -66Q79 -60 72 -49C38 -19 -45 -26 -72 -45Q-82 -52 -72 -57','#ad86ff',ink,5);
   c.save();c.translate(11,-87);c.rotate(.21*Math.sin(time*4));c.scale(1.22,1.22);
@@ -1312,7 +1434,7 @@ function bun(c,k,x,y,r,tilt=0,s=0,t=0,blink=false,hit=false,icon=false,pinch=0,b
  for(const i of [-1,1]){
    oval(59*i,33,mood?22:18,mood?14:10,mood?'#ff7186de':cheek+'c9',i*.12);
    if(r>35)path('M'+(i*59-6)+' 35l3 -6m6 7l3 -6',null,'#fff5e580',2.8);
-   c.save();c.translate(i*37+(b?.look||0)*6,10-(b?.watch||0)*10);c.scale(i,1);
+   c.save();c.translate(i*37+(Number.isFinite(b?.look)?b.look:0)*6,10-(b?.watch||0)*10);c.scale(i,1);
    if(mood==='yawn'){path('M-11 -1Q-1 11 11 -1',null,ink,6)}
    else if(mood==='love'){
      path(heartPath,'#ff345f','#8a2539',3.5);
@@ -2043,6 +2165,7 @@ function loadAlbum(){
    if(Array.isArray(d.lastTier)&&d.lastTier.length<=rareIds.length&&d.lastTier.every(k=>count(k)&&k<8))album.lastTier.splice(0,d.lastTier.length,...d.lastTier);
    for(const key of ['miss','merges','chain','used','pets','tickles','duets'])if(count(d[key]))album[key]=d[key];
    if(d.owed===true)album.owed=true;
+   if(d.prizes)album.prizes=d.prizes;
    album.hat=d.hat===true;album.lanterns=d.lanterns===true;
  }catch{}
 }
@@ -2091,6 +2214,7 @@ function resolveMerge(a,b,c){
  }
  album.used+=inputs.length;
  album.merges++;album.chain=Math.max(album.chain,combo);
+ advancePrizes(inputs.length,combo);
  album.base[c.k]++;
  if(double)album.duets++;
  if(c.k<8)c.rare=double?'rainbow':inputs.length?'':rollRare();
@@ -2168,6 +2292,113 @@ function sparkleTap(b){
  glitterBurst(b,b.rare==='sparkle'?19:10);
 }
 
+// These goals start on the first merge in this release, even for a completed book.
+// Keep prizes out of the seven rare slots and the seeded puzzle's random draws.
+const prizes=[
+ ['bunny','Bunbun','merges',2,1],
+ ['bloom','Flower hat','combos',1],
+ ['peach','Peach sky','powers',1],
+ ['frog','Puddle','merges',8,2],
+ ['bee','Honey','merges',18,3],
+ ['sailor','Sailor cap','combos',6],
+ ['night','Starry sky','powers',6],
+ ['panda','Bamboo','merges',35,0],
+ ['fox','Maple','merges',60,6],
+ ['royal','Royal crown','combos',18],
+ ['aurora','Aurora','powers',15],
+ ['axolotl','Bubbles','merges',100,4]
+].map(([id,name,track,goal,k])=>({id,name,track,goal,k,kind:k!==undefined?'friend':track==='combos'?'hat':'sky'}));
+function validPrizes(o){
+ return !!o&&['merges','combos','powers'].every(k=>Number.isSafeInteger(o[k])&&o[k]>=0&&o[k]<=1e12)
+   &&['hat','sky'].every(k=>o[k]===''||prizes.some(p=>p.id===o[k]&&p.kind===k&&o[p.track]>=p.goal));
+}
+const prizeStats=validPrizes(album.prizes)?album.prizes:{merges:0,combos:0,powers:0,hat:'',sky:''};
+if(album.prizes!==prizeStats)delete album.prizes;
+function earnedPrize(p){return prizeStats[p.track]>=p.goal}
+function playablePrizes(){
+ return prizes.filter(p=>p.kind==='friend'&&earnedPrize(p)).map(p=>({variant:p.id,k:p.k,name:p.name}));
+}
+function advancePrizes(used,chain){
+ album.prizes=prizeStats;
+ prizeStats.merges++;
+ if(chain===2)prizeStats.combos++;
+ prizeStats.powers+=used;
+}
+function dressShop(){
+ $('cat').dataset.hat=prizeStats.hat;
+ $('game').dataset.sky=prizeStats.sky;
+}
+function prizeIcon(p){
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=160;
+ canvas.setAttribute('aria-hidden','true');
+ const c=canvas.getContext('2d');
+ if(p.kind==='friend')bun(c,p.k,80,91,57,0,0,0,false,false,true,0,null,p.id);
+ else if(p.kind==='hat'){
+   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+   svg.setAttribute('viewBox','80 -45 175 175');svg.setAttribute('aria-hidden','true');
+   svg.innerHTML='<use href="#wear-'+p.id+'"/>';
+   return svg;
+ }else{
+   const colors={peach:['#ef698c','#ffdc85'],night:['#313079','#9f8cf2'],aurora:['#12578b','#5de8bc']}[p.id];
+   const g=c.createLinearGradient(0,18,0,142);
+   g.addColorStop(0,colors[0]);g.addColorStop(1,colors[1]);
+   c.beginPath();c.arc(80,80,68,0,Math.PI*2);c.fillStyle=g;c.fill();
+   c.strokeStyle='#683832';c.lineWidth=6;c.stroke();c.clip();
+   const a=postcardArt(c);
+   if(p.id==='peach')a.oval(87,82,37,37,'#fff2a5');
+   if(p.id==='night'){a.oval(77,74,34,34,'#ffed99');a.oval(92,62,30,30,'#6254b5')}
+   if(p.id==='aurora')a.shape('M0 30Q48 117 73 46T168 49L160 133Q102 37 81 86T0 53','#7df2d1',null);
+   a.star(112,69,11);a.star(42,50,7);a.puff(45,115,37,1);a.puff(127,122,42,1);
+ }
+ return canvas;
+}
+function renderPrizes(){
+ const host=$('prizes'),got=prizes.filter(earnedPrize);
+ host.replaceChildren();
+ const h=document.createElement('h2');
+ h.textContent=got.length===prizes.length?'All 12 prizes found!':'Prizes   ·   '+got.length+' / '+prizes.length;
+ host.append(h);
+ if(got.length<prizes.length){
+   const help=document.createElement('p');help.className='prizeHelp';
+   help.textContent='Merge for friends, make combos for hats and use rare powers for new skies!';
+   host.append(help);
+ }
+ const grid=document.createElement('div');grid.className='prizeGrid';host.append(grid);
+ // Surface recent prizes first, without moving them when an item is equipped.
+ const fresh=p=>discoveries.has('gift'+p.id);
+ const ordered=[...prizes].sort((a,b)=>Number(fresh(b))-Number(fresh(a)));
+ for(const p of ordered){
+   const won=earnedPrize(p),item=document.createElement('article');
+   item.className='prizeCard '+p.kind+(won?' earned':'');
+   const label=document.createElement('h3');label.textContent=p.name;
+   item.append(prizeIcon(p),label);
+   if(won){
+     const btn=document.createElement('button');
+     const update=()=>{
+       const on=prizeStats[p.kind]===p.id;
+       btn.textContent=p.kind==='friend'?'Squish':on?'Remove':'Equip';
+       btn.setAttribute('aria-label',btn.textContent+' '+p.name);
+       if(p.kind!=='friend')btn.setAttribute('aria-pressed',String(on));
+     };
+     update();
+     btn.onclick=()=>{
+       if(p.kind==='friend'){host.dispatchEvent(new CustomEvent('playprize',{detail:p.id}));return}
+       prizeStats[p.kind]=prizeStats[p.kind]===p.id?'':p.id;
+       if(p.kind==='hat')album.hat=false;
+       storeAlbum();wear();renderPrizes();
+       host.querySelector('[data-prize="'+p.id+'"] button')?.focus({preventScroll:true});
+     };
+     item.append(btn);
+   }else{
+     const progress=document.createElement('small'),meter=document.createElement('progress');
+     const what={merges:'merges',combos:'combos',powers:'rare powers'}[p.track];
+     progress.textContent=prizeStats[p.track]+' / '+p.goal+' '+what;
+     meter.max=p.goal;meter.value=prizeStats[p.track];meter.setAttribute('aria-label',p.name+' '+what);
+     item.append(progress,meter);
+   }
+   item.dataset.prize=p.id;grid.append(item);discoveries.watch(item,'gift'+p.id);
+ }
+}
 const book=$('book'),tabs=[...$('bookTabs').children];
 let selected=0,section=0,newStamp=null,fromBoard=false;
 const seen=()=>album.base.filter(Boolean).length+album.rare.filter(Boolean).length;
@@ -2200,7 +2431,7 @@ book.oncancel=e=>{e.preventDefault();hideBook()};
 tabs.forEach((el,i)=>el.onclick=()=>{
  if(section!==i)discoveries.clearVisited();
  section=i;
- if(i!==2)selected=discoveries.first(i)??(i===0?0:9+Math.max(0,album.rare.findIndex(Boolean)));
+ if(i<2)selected=discoveries.first(i)??(i===0?0:9+Math.max(0,album.rare.findIndex(Boolean)));
  renderBook();
 });
 function rareFlavor(i){
@@ -2235,14 +2466,17 @@ function renderBook(){
  discoveries.reset();refreshTicket();
  $('progress').textContent=seen()+' / '+(friends.length+rareIds.length);
  tabs.forEach((e,i)=>e.setAttribute('aria-pressed',String(i===section)));
- const badges=section===2;
+ const badges=section===2,prizePage=section===3;
+ $('prizes').hidden=!prizePage;
  $('example').hidden=true;
- $('entry').hidden=$('stamps').hidden=badges;$('rewards').hidden=!badges;
+ $('entry').hidden=$('stamps').hidden=badges||prizePage;$('rewards').hidden=!badges;
  $('bookTip').textContent=!bookOK?'Collection storage unavailable. Progress lasts until you close the game.':[
   'Tap a portrait to meet a friend. Discoveries stay in this book after each round.',
   'Three quick taps make Sparkle once per round. Two same-size rares make Rainbow, a wildcard that matches any size.',
-  'Try a new chef outfit or hang lanterns in the shop.'
+  'Try a new chef outfit or hang lanterns in the shop.',
+  'Earn prizes in any steamer. Your friends also live in Bao Playground.'
  ][section];
+ if(prizePage){renderPrizes();return}
  if(badges){renderRewards();return}
  const stamps=$('stamps');stamps.replaceChildren();
  stamps.classList.toggle('rareGrid',section===1);
@@ -2267,6 +2501,7 @@ function renderBook(){
  showEntry(selected);
 }
 function wear(){
+ dressShop();
  $('cat').classList.toggle('festive',album.hat);
  $('game').classList.toggle('decorated',album.lanterns);
 }
@@ -2291,7 +2526,7 @@ function renderRewards(){
    if(toggle&&won){
      const btn=document.createElement('button');
      btn.textContent=album[toggle]?'Remove':'Equip';
-     btn.onclick=()=>{album[toggle]=!album[toggle];storeAlbum();wear();renderRewards()};
+     btn.onclick=()=>{album[toggle]=!album[toggle];if(toggle==='hat')prizeStats.hat='';storeAlbum();wear();renderRewards()};
      row.append(btn);
    }
    host.append(row);
@@ -3975,7 +4210,8 @@ const daily=(()=>{
      !count(f.wishes,3)||!count(f.lit,7)||!count(f.rides,5)||
      f.lit&&f.wishes!==3||f.rides&&!(f.kuya&&f.little)||f.daddy&&f.rides!==5||f.letter&&!f.daddy||
      r!==null&&(!validRound(r)||r.score>best))throw Error('Invalid save');
-   const news=Array.isArray(data.news)?data.news.filter(id=>count(id,15)||typeof id==='string'&&id.length<=12).slice(0,30):[];
+   const news=Array.isArray(data.news)?data.news.filter(id=>count(id,15)||typeof id==='string'&&id.length<=12).slice(0,48):[];
+   if(a.prizes!==undefined&&!validPrizes(a.prizes))throw Error('Invalid prizes');
    return {format,version,best,album:a,family:f,round:r,news,...(daily.validRecord(data.daily)?{daily:data.daily}:null),...(daily.validBest(data.surprise)?{surprise:{version:1,best:data.surprise.best}}:null)};
  }
  function snapshot(){
@@ -4360,6 +4596,7 @@ const gardenFrame=(()=>{
    rareIds.forEach((variant,i)=>{
      if(album.rare[i])choices.push({name:rareInfo[variant][0],k:rareFlavor(i),variant});
    });
+   choices.push(...playablePrizes());
    for(const [guest,name,k] of [['kuya','Kuya',4],['little','Little',1],['daddy','Daddy',0]]){
      if(family[guest])choices.push({guest,name,k});
    }
@@ -4428,7 +4665,13 @@ const gardenFrame=(()=>{
    const tray=$('tray');
    tray.scrollBy({top:tray.clientHeight*.85,behavior:reduced.matches?'auto':'smooth'});
  };
- $('playTogether').onclick=enter;$('leaveGarden').onclick=leave;
+ $('playTogether').onclick=enter;
+ $('prizes').addEventListener('playprize',e=>{
+   enter();const i=choices.findIndex(f=>f.variant===e.detail);
+   if(i<0)return;
+   zoom(true);showToy(choices[i]);
+   $('tray').children[i].scrollIntoView({block:'nearest'});pad.focus({preventScroll:true});
+ });$('leaveGarden').onclick=leave;
  panel.oncancel=e=>{e.preventDefault();if(picnic)zoom(false);else leave()};
  $('tidy').onclick=()=>{
    soup.clear();group=[];particles=[];grip=focus=null;lastBond=-1;refresh();message('Who wants to play?',4);
@@ -4754,6 +4997,7 @@ const discoveries=(()=>{
  const key='bookNews';
  function available(){
    const result=new Set();
+   for(const p of prizes)if(earnedPrize(p))result.add('gift'+p.id);
    [...album.base,...album.rare].forEach((n,i)=>{if(n&&i>=5)result.add(i)});
    rewardsList().forEach(([, ,won],i)=>{if(won)result.add('badge'+i)});
    for(const id of Object.keys(stories))if(id==='express'?both():family[id])result.add(id);
@@ -4764,7 +5008,7 @@ const discoveries=(()=>{
    const raw=JSON.parse(read(key));
    if(Array.isArray(raw))pending=new Set(raw.filter(id=>known.has(id)));
  }catch{}
- const group=id=>typeof id==='number'?(id<9?0:1):id.startsWith('badge')?2:3;
+ const group=id=>typeof id==='number'?(id<9?0:1):id.startsWith('badge')?2:id.startsWith('gift')?3:4;
  const first=tab=>[...pending].find(id=>group(id)===tab);
  const visited=new Set();
  function mark(el,on){
@@ -4777,8 +5021,9 @@ const discoveries=(()=>{
    $('bookButton').classList.toggle('fresh',any);
    $('bookButton').setAttribute('aria-label',any?'Open Bao Book, new discoveries':'Open Bao Book');
    mark($('albumMenu'),any);
+   mark($('titleBook'),any);
    tabs.forEach((tab,i)=>mark(tab,first(i)!==undefined));
-   mark($('ticket'),first(3)!==undefined);
+   mark($('ticket'),first(4)!==undefined);
  }
  function persist(){write(key,JSON.stringify([...pending]));indicators()}
  function sync(){
@@ -4791,7 +5036,7 @@ const discoveries=(()=>{
    visited.clear();
    if(newStamp!==null&&pending.has(newStamp))return;
    newStamp=null;
-   const latest=[...pending].reverse().find(id=>group(id)<3);
+   const latest=[...pending].reverse().find(id=>group(id)<4);
    if(latest===undefined)return;
    section=group(latest);
    if(section<2)newStamp=latest;
@@ -4808,7 +5053,7 @@ const discoveries=(()=>{
    if(!book.open||keepsake.open||$('playground').open)return;
    for(const e of entries)if(e.isIntersecting&&e.intersectionRatio>=.65){
      const id=e.target.dataset.discovery;
-     view(id.startsWith('badge')?id:+id);
+     view(/^\d+$/.test(id)?+id:id);
    }
  },{root:book,threshold:[.65]}):null;
  function watch(el,id){
@@ -4828,7 +5073,7 @@ const discoveries=(()=>{
  const status=document.getElementById('updateStatus');
  const bar=document.getElementById('updateBar');
  const recovery=!bar;
- const build='964b85af8c807384',version='0.6.1';
+ const build='0b13c241395cb10a',version='0.6.2';
  if(!recovery&&location.protocol==='file:')return;
  let sw;
  try{if(window.isSecureContext)sw=navigator.serviceWorker}catch{}
@@ -4980,14 +5225,15 @@ const title=(()=>{
    const base=friends.map((_,k)=>({k})).filter(f=>album.base[f.k]);
    const rares=rareIds.map((variant,i)=>({variant,k:rareFlavor(i),i})).filter(f=>album.rare[f.i]);
    const guests=[['kuya',4],['little',1],['daddy',0]].filter(([g])=>family[g]).map(([guest,k])=>({guest,k}));
-   const crew=[pick(base),pick(base),pick(base)];
+   const extras=playablePrizes();
+   const crew=[pick(base),pick(base),extras.length?pick(extras):pick(base)];
    crew.push(rares.length?pick(rares):pick(base),guests.length?pick(guests):pick(base));
    group=[];puffs=[];hearts=[];t=spare=steamAt=0;hopAt=5;
    const spots=[235,110,365,170,300];
    crew.forEach((friend,i)=>{
      const r=friend.guest?50:Math.min(61,42+friend.k*3.4),b=Dough.make(r,spots[i]+any()*16-8,reduced.matches?floor-90-i*96:-70-i*190,0);
      // The non-merging top tier handles contacts. Costumes stay visual here.
-     Object.assign(b,{k:8,friend,id:i,blinkAt:1+any()*4,look:'',until:0,wiggle:0,watch:0,look0:0,pat:{angle:0,dent:0,look:'',tilt:0}});
+     Object.assign(b,{k:8,friend,id:i,blinkAt:1+any()*4,reaction:'',until:0,wiggle:0,watch:0,look:0,pat:{angle:0,dent:0,look:'',tilt:0}});
      group.push(b);
    });
    if(reduced.matches)for(let i=0;i<960;i++)Dough.step(group,wide,floor,[]);
@@ -5020,7 +5266,7 @@ const title=(()=>{
  }
  function hop(b,strength=1){
    b.vy=-430*strength;b.vx+=(any()-.5)*70;b.pat.dent=1;b.wiggle=t+.5;
-   b.look=['grin','love','wink','surprise'][Math.floor(any()*4)];b.until=t+1.1;
+   b.reaction=['grin','love','cozy','surprise'][Math.floor(any()*4)];b.until=t+1.1;
  }
  function poke(b){
    hop(b);soundPoke(b.friend.k,1);buzz(8);
@@ -5099,7 +5345,7 @@ const title=(()=>{
    const u=reduced.matches?0:t;
    for(const b of group){
      const {k,variant,guest}=b.friend,wobble=reduced.matches?0:Math.max(0,b.wiggle-t)*Math.sin(t*29)*.24;
-     b.pat.look=b.until>t?b.look:'';b.shimmer=u;
+     b.pat.look=b.until>t?b.reaction:'';b.shimmer=u;
      if(guest)art.guest(guest,b.x,b.y,b.r,u,wobble,false,b);
      else bun(c,k,b.x,b.y,b.r,wobble,.01*Math.sin(u*3+b.id),0,t>b.blinkAt,false,false,0,b,variant);
    }
